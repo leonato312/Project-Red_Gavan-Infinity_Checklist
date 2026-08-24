@@ -60,6 +60,7 @@
   --sg:      #f0a83c;
   --sg-soft: rgba(240,168,60,.14);
   --gp:      #9d7cf5;
+  --cg:      #5fb0e8;
   --pladeluxe: #62b8a8;
   --memorial:  #c9a227;
 
@@ -150,6 +151,8 @@ body::before{
 .mini-stat--dx        .mini-stat__fill { background:var(--dx); }
 .mini-stat--sg        .mini-stat__label{ color:var(--sg); }
 .mini-stat--sg        .mini-stat__fill { background:var(--sg); }
+.mini-stat--cg        .mini-stat__label{ color:var(--cg); }
+.mini-stat--cg        .mini-stat__fill { background:var(--cg); }
 .mini-stat--gp        .mini-stat__label{ color:var(--gp); }
 .mini-stat--gp        .mini-stat__fill { background:var(--gp); }
 .mini-stat--pladeluxe .mini-stat__label{ color:var(--pladeluxe); }
@@ -273,6 +276,7 @@ body::before{
 .badge--promo{ background:rgba(201,162,39,.16); color:var(--memorial); border:1px solid rgba(201,162,39,.4); }
 .badge--sg,.badge--gp,.badge--pladeluxe,.badge--memorial{ background:var(--surface-3); color:var(--text-dim); border:1px solid var(--border-strong); }
 .badge--gp{ color:var(--gp); }
+.badge--cg{ background:var(--surface-3); color:var(--cg); border:1px solid var(--border-strong); }
 .badge--pladeluxe{ color:var(--pladeluxe); }
 .badge--memorial{ color:var(--memorial); }
 .badge--pb{ background:rgba(255,77,94,.12); color:var(--dx); border:1px solid rgba(255,77,94,.35); }
@@ -451,6 +455,7 @@ body::before{
 .line--dx .line__name{ color:var(--dx); }  .line--dx .line__fill{ background:var(--dx); }
 .line--sg .line__name{ color:var(--sg); }  .line--sg .line__fill{ background:var(--sg); }
 .line--gp .line__name{ color:var(--gp); }  .line--gp .line__fill{ background:var(--gp); }
+.line--cg .line__name{ color:var(--cg); }  .line--cg .line__fill{ background:var(--cg); }
 .line--pladeluxe .line__name{ color:var(--pladeluxe); }
 .line--pladeluxe .line__fill{ background:var(--pladeluxe); }
 .line--memorial  .line__name{ color:var(--memorial); }
@@ -598,7 +603,8 @@ const CATEGORY_ORDER = [
   /* Figuras primero: es lo que se mira de un vistazo. */
   "TAF", "SHF", "MEGA SCALE FIGURE", "SOFTVINYL", "PLA DELUXE NEO",
   /* Canales de golosineria y gashapon. */
-  "GP GASHAPON", "SG MINIPLA", "SG YU-DO", "SG RANDOM BOX",
+  "GP GASHAPON", "GP GAVARION", "CG",
+  "SG MINIPLA", "SG YU-DO", "SG RANDOM BOX",
   /* Linea DX de juguete. ARMAS son los Gavarion Blade: son los unicos que no
      traen unidad, asi que no van con los demas Gavarion. */
   "DX SETS", "DX GAVARION", "ARMAS", "DX EMOLGEAR SETS", "DX RANDOM BOX",
@@ -607,7 +613,8 @@ const CATEGORY_ORDER = [
 ];
 
 /* Subcategorias cuyo contenido es sorpresa -> "Ver posibles contenidos". */
-const RANDOM_BOX_CATEGORIES = ["DX RANDOM BOX", "SG RANDOM BOX", "GP GASHAPON"];
+const RANDOM_BOX_CATEGORIES = ["DX RANDOM BOX", "SG RANDOM BOX",
+                               "GP GASHAPON", "GP GAVARION"];
 
 /* Distintivo de linea que lleva la tarjeta.
    Myth y Omegahorn solo tenian DX y SG, asi que al motor le bastaba con
@@ -618,7 +625,7 @@ const CATEGORY_BADGE = {
   "DX SETS":"DX", "DX GAVARION":"DX", "ARMAS":"DX",
   "DX EMOLGEAR SETS":"DX", "DX RANDOM BOX":"DX",
   "SG MINIPLA":"SG", "SG YU-DO":"SG", "SG RANDOM BOX":"SG",
-  "GP GASHAPON":"GP",
+  "GP GASHAPON":"GP", "GP GAVARION":"GP", "CG":"CG",
   "PLA DELUXE NEO":"PLA DELUXE",
   "MEMORIAL EDITION":"MEMORIAL"
 };
@@ -686,6 +693,7 @@ const LINES = {
   DX:        "LINEA DX",
   SG:        "LINEA SG",
   GP:        "LINEA GP",
+  CG:        "LINEA CG",
   PLADELUXE: "PLA DELUXE",
   MEMORIAL:  "MEMORIAL EDITION"
 };
@@ -855,6 +863,41 @@ const PIEZAS_CATALOG = [
   { id:"un-deejobdan-pd",              name:"Deejobdan and C",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
   { id:"un-respectron-pd",             name:"Respectron KI",                            collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
   { id:"un-bigringer-pd",              name:"Big Ringer ACE-GO",                        collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+
+  /* ===================== EMOLGEAR / LINEA SG ===================== */
+  { id:"eg-sg-kigu",                   name:"Kigu Emolgear",                            collection:"emolgear", type:"emolgear",             line:"SG" },
+  { id:"eg-sg-hisoo",                  name:"Hisoo Emolgear",                           collection:"emolgear", type:"emolgear",             line:"SG" },
+  { id:"eg-sg-tokimekki-another",      name:"Tokimekki Emolgear (Another ver.)",        collection:"emolgear", type:"emolgear-another",     line:"SG" },
+  { id:"eg-sg-shinpeda-nega",          name:"Shinpeda Emolgear (Nega ver.)",            collection:"emolgear", type:"emolgear-nega",        line:"SG" },
+  { id:"eg-sg-cj-gavan",               name:"Emolgear Superdimensional Gavan",          collection:"emolgear", type:"emolgear-chojigen",    line:"SG" },
+  { id:"eg-sg-cj-metalder",            name:"Emolgear Superdimensional Metalder",       collection:"emolgear", type:"emolgear-chojigen",    line:"SG" },
+  { id:"eg-sg-cj-jiraiya",             name:"Emolgear Superdimensional Jiraiya",        collection:"emolgear", type:"emolgear-chojigen",    line:"SG" },
+  { id:"eg-sg-cj-janperson",           name:"Emolgear Superdimensional Janperson",      collection:"emolgear", type:"emolgear-chojigen",    line:"SG" },
+
+  /* ===================== EMOLGEAR / LINEA GP ===================== */
+  { id:"eg-gp-gekido",                 name:"Gekido Emolgear",                          collection:"emolgear", type:"emolgear",             line:"GP" },
+  { id:"eg-gp-mitchitari-another",     name:"Mitchitari Emolgear (Another ver.)",       collection:"emolgear", type:"emolgear-another",     line:"GP" },
+  { id:"eg-gp-darui-nega",             name:"Darui Emolgear (Nega ver.)",               collection:"emolgear", type:"emolgear-nega",        line:"GP" },
+  { id:"eg-gp-cj-gavan",               name:"Emolgear Superdimensional Gavan",          collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
+  { id:"eg-gp-cj-sharivan",            name:"Emolgear Superdimensional Sharivan",       collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
+  { id:"eg-gp-cj-shaider",             name:"Emolgear Superdimensional Shaider",        collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
+  { id:"eg-gp-kanki",                  name:"Kanki Emolgear",                           collection:"emolgear", type:"emolgear",             line:"GP" },
+  { id:"eg-gp-sukatto-another",        name:"Sukatto Emolgear (Another ver.)",          collection:"emolgear", type:"emolgear-another",     line:"GP" },
+  { id:"eg-gp-cj-winspector-fire",     name:"Emolgear Superdimensional Winspector Fire",  collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
+  { id:"eg-gp-cj-solbrain-solbraver",  name:"Emolgear Superdimensional Solbrain SolBraver",  collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
+  { id:"eg-gp-cj-exceedraft-draft-redder",  name:"Emolgear Superdimensional Exceedraft Draft Redder",  collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
+
+  /* =============== EMOLGEAR / LINEA CG (crane game) ============== */
+  { id:"eg-cg-kanki-another",          name:"Kanki Emolgear (Another ver.)",            collection:"emolgear", type:"emolgear-another",     line:"CG" },
+  { id:"eg-cg-kigu-another",           name:"Kigu Emolgear (Another ver.)",             collection:"emolgear", type:"emolgear-another",     line:"CG" },
+  { id:"eg-cg-moikka-nega",            name:"Moikka Emolgear (Nega ver.)",              collection:"emolgear", type:"emolgear-nega",        line:"CG" },
+  { id:"eg-cg-cj-gavan-the-movie",     name:"Emolgear Superdimensional Gavan THE MOVIE",  collection:"emolgear", type:"emolgear-chojigen",    line:"CG" },
+
+  /* ===================== GAVARION / LINEA GP ===================== */
+  { id:"gv-gp-trigger",                name:"Gavarion Trigger",                         collection:"gavarion", type:"gavarion",             line:"GP" },
+  { id:"gv-gp-saber",                  name:"Gavarion Saber",                           collection:"gavarion", type:"gavarion",             line:"GP" },
+  { id:"gv-gp-drill",                  name:"Gavarion Drill",                           collection:"gavarion", type:"gavarion",             line:"GP" },
+  { id:"gv-gp-blade",                  name:"Gavarion Blade",                           collection:"gavarion", type:"gavarion-blade",       line:"GP" },
 ];
 
 
@@ -1118,6 +1161,18 @@ const PRODUCTS = [
              "DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/04.jpg",
              "DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/05.jpg"],
     contains:["eg-flat"] },
+  { id:"gp-emolgear-01", title:"GP EMOLGEAR 01", category:"GP GASHAPON",
+    date:"2026-03-01", dateType:"release", price:null,
+    dateExact:false,
+    img:"GP GASHAPON/GP EMOLGEAR 01/01.jpg",
+    gallery:["GP GASHAPON/GP EMOLGEAR 01/01.jpg",
+             "GP GASHAPON/GP EMOLGEAR 01/02.jpg",
+             "GP GASHAPON/GP EMOLGEAR 01/03.jpg",
+             "GP GASHAPON/GP EMOLGEAR 01/04.jpg",
+             "GP GASHAPON/GP EMOLGEAR 01/05.jpg",
+             "GP GASHAPON/GP EMOLGEAR 01/06.jpg",
+             "GP GASHAPON/GP EMOLGEAR 01/07.jpg"],
+    contains:["eg-gp-gekido","eg-gp-mitchitari-another","eg-gp-darui-nega","eg-gp-cj-gavan","eg-gp-cj-sharivan","eg-gp-cj-shaider"] },
   { id:"sg-minipla-kit01", title:"MINIPLA GAVAN INFINITY KIT 01", category:"SG MINIPLA",
     date:"2026-03-23", dateType:"release", price:396,
     img:"SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/01.jpg",
@@ -1225,6 +1280,18 @@ const PRODUCTS = [
     gallery:["TAF/TAF GAVAN RAIYA/01.jpg",
              "TAF/TAF GAVAN RAIYA/02.jpg"],
     contains:[] },
+  { id:"gp-emolgear-02", title:"GP EMOLGEAR 02", category:"GP GASHAPON",
+    date:"2026-04-01", dateType:"release", price:null,
+    dateExact:false,
+    img:"GP GASHAPON/GP EMOLGEAR 02/01.jpg",
+    gallery:["GP GASHAPON/GP EMOLGEAR 02/01.jpg",
+             "GP GASHAPON/GP EMOLGEAR 02/02.jpg",
+             "GP GASHAPON/GP EMOLGEAR 02/03.jpg",
+             "GP GASHAPON/GP EMOLGEAR 02/04.jpg",
+             "GP GASHAPON/GP EMOLGEAR 02/05.jpg",
+             "GP GASHAPON/GP EMOLGEAR 02/06.jpg",
+             "GP GASHAPON/GP EMOLGEAR 02/07.jpg"],
+    contains:["eg-gp-kanki","eg-gp-sukatto-another","eg-gp-darui-nega","eg-gp-cj-winspector-fire","eg-gp-cj-solbrain-solbraver","eg-gp-cj-exceedraft-draft-redder"] },
   { id:"sg-emolgear-set-01", title:"SG EMOLGEAR SET 01", category:"SG RANDOM BOX",
     date:"2026-04-27", dateType:"release", price:550,
     img:"SG RANDOM BOX/SG EMOLGEAR SET 01/01.jpg",
@@ -1238,7 +1305,7 @@ const PRODUCTS = [
              "SG RANDOM BOX/SG EMOLGEAR SET 01/08.jpg",
              "SG RANDOM BOX/SG EMOLGEAR SET 01/09.jpg",
              "SG RANDOM BOX/SG EMOLGEAR SET 01/10.jpg"],
-    contains:[] },
+    contains:["eg-sg-kigu","eg-sg-hisoo","eg-sg-tokimekki-another","eg-sg-shinpeda-nega","eg-sg-cj-gavan","eg-sg-cj-metalder","eg-sg-cj-jiraiya","eg-sg-cj-janperson"] },
 
   /* =================== 2026-05 =================== */
   { id:"sg-yudo-01", title:"YU-DO GAVAN INFINITY 01", category:"SG YU-DO",

@@ -61,6 +61,8 @@ CARPETA = {
  'dx-emolgear-set-06':     'DX EMOLGEAR SETS/DX EMOLGEAR SET 06',
  'dx-emolgear-daizer':     'DX EMOLGEAR SETS/DX EMOLGEAR DAIZER',
 
+ 'gp-emolgear-01':         'GP GASHAPON/GP EMOLGEAR 01',
+
  'sg-minipla-kit01':       'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01',
  'sg-minipla-kit01-set':   'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET',
 
@@ -81,6 +83,8 @@ CARPETA = {
  'sv-raiya':               'SOFTVINYL/SOFT VINYL GAVAN RAIYA',
 
  'taf-raiya':              'TAF/TAF GAVAN RAIYA',
+
+ 'gp-emolgear-02':         'GP GASHAPON/GP EMOLGEAR 02',
 
  'sg-emolgear-set-01':     'SG RANDOM BOX/SG EMOLGEAR SET 01',
 
