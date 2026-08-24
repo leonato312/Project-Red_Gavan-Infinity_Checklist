@@ -61,7 +61,7 @@ CARPETA = {
  'dx-emolgear-set-06':     'DX EMOLGEAR SETS/DX EMOLGEAR SET 06',
  'dx-emolgear-daizer':     'DX EMOLGEAR SETS/DX EMOLGEAR DAIZER',
 
- 'gp-emolgear-01':         'GP GASHAPON/GP EMOLGEAR 01',
+ 'gp-random-box-01':       'GP GASHAPON/GP RANDOM BOX 01',
 
  'sg-minipla-kit01':       'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01',
  'sg-minipla-kit01-set':   'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET',
@@ -75,8 +75,8 @@ CARPETA = {
  'dx-emolgear-set-07':     'DX EMOLGEAR SETS/DX EMOLGEAR SET 07',
  'dx-emolgear-raiya-set':  'DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET',
 
- 'dx-random-box-01':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 01',
- 'dx-random-box-02':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 02',
+ 'dx-random-box-01':       'DX RANDOM BOX/DX RANDOM BOX 01',
+ 'dx-random-box-02':       'DX RANDOM BOX/DX RANDOM BOX 02',
 
  'pd-saber-laser':         'PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION SABER ＆ GAVARION LASER',
 
@@ -84,9 +84,9 @@ CARPETA = {
 
  'taf-raiya':              'TAF/TAF GAVAN RAIYA',
 
- 'gp-emolgear-02':         'GP GASHAPON/GP EMOLGEAR 02',
+ 'gp-random-box-02':       'GP GASHAPON/GP RANDOM BOX 02',
 
- 'sg-emolgear-01':         'SG EMOLGEAR/SG EMOLGEAR 01',
+ 'sg-random-box-01':       'SG EMOLGEAR/SG RANDOM BOX 01',
 
  'sg-yudo-01':             'SG YU-DO/YU-DO GAVAN INFINITY 01',
 
@@ -94,8 +94,8 @@ CARPETA = {
  'dx-saber-dark':          'DX GAVARION/DX GAVARION SABER (DARK VER.)',
  'dx-drill-dark':          'DX GAVARION/DX GAVARION DRILL (DARK VER.)',
 
- 'dx-random-box-03':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 03',
- 'dx-random-box-04':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 04',
+ 'dx-random-box-03':       'DX RANDOM BOX/DX RANDOM BOX 03',
+ 'dx-random-box-04':       'DX RANDOM BOX/DX RANDOM BOX 04',
 
  'pd-drill-crane':         'PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION DRILL ＆ GAVARION CRANE',
 
@@ -105,12 +105,12 @@ CARPETA = {
 
  'dx-express':             'DX GAVARION/DX EXPRESS GAVARION',
 
- 'dx-random-box-05':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 05',
- 'dx-random-box-06':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 06',
+ 'dx-random-box-05':       'DX RANDOM BOX/DX RANDOM BOX 05',
+ 'dx-random-box-06':       'DX RANDOM BOX/DX RANDOM BOX 06',
 
  'memorial-blade':         'MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION',
 
- 'dx-random-box-07':       'DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 07',
+ 'dx-random-box-07':       'DX RANDOM BOX/DX RANDOM BOX 07',
 
  'dx-crane-dark':          'DX GAVARION/DX GAVARION CRANE (DARK VER.)',
 
