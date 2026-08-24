@@ -86,7 +86,7 @@ CARPETA = {
 
  'gp-random-box-02':       'GP GASHAPON/GP RANDOM BOX 02',
 
- 'sg-random-box-01':       'SG EMOLGEAR/SG RANDOM BOX 01',
+ 'sg-random-box-01':       'SG RANDOM BOX/SG RANDOM BOX 01',
 
  'sg-yudo-01':             'SG YU-DO/YU-DO GAVAN INFINITY 01',
 
@@ -108,11 +108,15 @@ CARPETA = {
  'dx-random-box-05':       'DX RANDOM BOX/DX RANDOM BOX 05',
  'dx-random-box-06':       'DX RANDOM BOX/DX RANDOM BOX 06',
 
+ 'promo-terebikun':        'EMOLGEAR PROMOCIONALES/TEREBIKUN 2026-06 YAKKAMIN EMOLGEAR SPECIAL VER',
+
  'memorial-blade':         'MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION',
 
  'dx-random-box-07':       'DX RANDOM BOX/DX RANDOM BOX 07',
 
  'dx-crane-dark':          'DX GAVARION/DX GAVARION CRANE (DARK VER.)',
+
+ 'promo-tv-magazine':      'EMOLGEAR PROMOCIONALES/TV MAGAZINE 2026-07 KIGU EMOLGEAR SPECIAL VER',
 
  'sg-minipla-kit02':       'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02',
 
