@@ -604,7 +604,7 @@ const CATEGORY_ORDER = [
   "TAF", "SHF", "MEGA SCALE FIGURE", "SOFTVINYL", "PLA DELUXE NEO",
   /* Canales de golosineria y gashapon. */
   "GP GASHAPON", "GP GAVARION", "CG",
-  "SG MINIPLA", "SG YU-DO", "SG RANDOM BOX",
+  "SG MINIPLA", "SG YU-DO", "SG EMOLGEAR",
   /* Linea DX de juguete. ARMAS son los Gavarion Blade: son los unicos que no
      traen unidad, asi que no van con los demas Gavarion. */
   "DX SETS", "DX GAVARION", "ARMAS", "DX EMOLGEAR SETS", "DX RANDOM BOX",
@@ -613,7 +613,12 @@ const CATEGORY_ORDER = [
 ];
 
 /* Subcategorias cuyo contenido es sorpresa -> "Ver posibles contenidos". */
-const RANDOM_BOX_CATEGORIES = ["DX RANDOM BOX", "SG RANDOM BOX",
+/* OJO con SG EMOLGEAR: la caja lleva el numero y el nombre impresos fuera
+   (①キーグエモルギー), asi que estrictamente NO es azar, es el caso
+   de los yu-do de Omegahorn. Se deja aqui de momento porque una sola caja trae
+   UNA de las ocho: decir "posibles contenidos" miente menos que decir que trae
+   las ocho. Lo correcto es partirlo en ocho productos. Ver REGISTRO seccion 10. */
+const RANDOM_BOX_CATEGORIES = ["DX RANDOM BOX", "SG EMOLGEAR",
                                "GP GASHAPON", "GP GAVARION"];
 
 /* Distintivo de linea que lleva la tarjeta.
@@ -624,7 +629,7 @@ const RANDOM_BOX_CATEGORIES = ["DX RANDOM BOX", "SG RANDOM BOX",
 const CATEGORY_BADGE = {
   "DX SETS":"DX", "DX GAVARION":"DX", "ARMAS":"DX",
   "DX EMOLGEAR SETS":"DX", "DX RANDOM BOX":"DX",
-  "SG MINIPLA":"SG", "SG YU-DO":"SG", "SG RANDOM BOX":"SG",
+  "SG MINIPLA":"SG", "SG YU-DO":"SG", "SG EMOLGEAR":"SG",
   "GP GASHAPON":"GP", "GP GAVARION":"GP", "CG":"CG",
   "PLA DELUXE NEO":"PLA DELUXE",
   "MEMORIAL EDITION":"MEMORIAL"
@@ -1292,19 +1297,19 @@ const PRODUCTS = [
              "GP GASHAPON/GP EMOLGEAR 02/06.jpg",
              "GP GASHAPON/GP EMOLGEAR 02/07.jpg"],
     contains:["eg-gp-kanki","eg-gp-sukatto-another","eg-gp-darui-nega","eg-gp-cj-winspector-fire","eg-gp-cj-solbrain-solbraver","eg-gp-cj-exceedraft-draft-redder"] },
-  { id:"sg-emolgear-set-01", title:"SG EMOLGEAR SET 01", category:"SG RANDOM BOX",
+  { id:"sg-emolgear-01", title:"SG EMOLGEAR 01", category:"SG EMOLGEAR",
     date:"2026-04-27", dateType:"release", price:550,
-    img:"SG RANDOM BOX/SG EMOLGEAR SET 01/01.jpg",
-    gallery:["SG RANDOM BOX/SG EMOLGEAR SET 01/01.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/02.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/03.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/04.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/05.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/06.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/07.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/08.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/09.jpg",
-             "SG RANDOM BOX/SG EMOLGEAR SET 01/10.jpg"],
+    img:"SG EMOLGEAR/SG EMOLGEAR 01/01.jpg",
+    gallery:["SG EMOLGEAR/SG EMOLGEAR 01/01.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/02.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/03.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/04.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/05.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/06.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/07.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/08.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/09.jpg",
+             "SG EMOLGEAR/SG EMOLGEAR 01/10.jpg"],
     contains:["eg-sg-kigu","eg-sg-hisoo","eg-sg-tokimekki-another","eg-sg-shinpeda-nega","eg-sg-cj-gavan","eg-sg-cj-metalder","eg-sg-cj-jiraiya","eg-sg-cj-janperson"] },
 
   /* =================== 2026-05 =================== */

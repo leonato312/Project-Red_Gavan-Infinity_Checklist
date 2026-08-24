@@ -86,7 +86,7 @@ CARPETA = {
 
  'gp-emolgear-02':         'GP GASHAPON/GP EMOLGEAR 02',
 
- 'sg-emolgear-set-01':     'SG RANDOM BOX/SG EMOLGEAR SET 01',
+ 'sg-emolgear-01':         'SG EMOLGEAR/SG EMOLGEAR 01',
 
  'sg-yudo-01':             'SG YU-DO/YU-DO GAVAN INFINITY 01',
 
