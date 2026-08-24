@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Space Sheriff Gavan Infinity — Calendario de Waves</title>
+
+<!--
+  ============================================================================
+  SUPER SPACE SHERIFF GAVAN INFINITY — CALENDARIO DE WAVES  ·  v1.0
+  Project Red · primera serie
+  ============================================================================
+  Archivo unico: HTML5 + CSS3 (Grid/Flexbox) + Vanilla JS. Sin frameworks,
+  sin build, sin dependencias.
+
+  DOS PREGUNTAS QUE JUSTIFICAN LA PAGINA
+    1. Cuando llega la proxima wave   -> el mes es la categoria raiz.
+    2. Que me falta del coleccionable -> checklist derivada, nunca manual.
+
+  DONDE SE EDITA (lo unico que hay que tocar para mantenerla)
+    · PIEZAS_CATALOG -> las piezas coleccionables de las tres colecciones.
+    · PRODUCTS       -> productos: fecha, precio, imagenes y que piezas traen.
+    · MONTHS         -> rotulo visible de cada mes.
+  El resto —grids, contadores, barras, cobertura— se genera solo.
+
+  QUE CAMBIA RESPECTO A OMEGAHORN
+    El motor es el mismo y no se ha tocado. Lo que cambia son los datos y
+    tres enganches: hay CINCO lineas de coleccion en vez de dos (DX, SG, GP,
+    PLA DELUXE y MEMORIAL), asi que el distintivo de la tarjeta se declara
+    por categoria en CATEGORY_BADGE en vez de deducirse del prefijo; y los
+    productos de Premium Bandai llevan `exclusiva` y `reservas`, porque su
+    ficha da ventana de reserva y no fecha de tienda.
+  ============================================================================
+-->
+
+<style>
+/* ===========================================================================
+   1. TOKENS — cambiar un color aqui lo cambia en toda la pagina
+   =========================================================================== */
+:root{
+  /* Superficies, de mas profunda a mas elevada */
+  --bg:            #0b0d12;
+  --surface-1:     #12151d;
+  --surface-2:     #181c26;
+  --surface-3:     #212636;
+  --border:        #2a3040;
+  --border-strong: #3a4256;
+
+  /* Texto */
+  --text:      #e8eaf0;
+  --text-dim:  #99a1b3;
+  --text-mute: #667085;
+
+  /* Acentos. Los dos tonos fuertes son del coleccionable principal:
+     rojo = linea DX (el rojo de Gavan Infinity),
+     ambar = linea SG (el canal de golosineria).
+     PROVISIONALES: la paleta esta sin cerrar. */
+  --dx:      #ff4d5e;
+  --dx-soft: rgba(255,77,94,.14);
+  --sg:      #f0a83c;
+  --sg-soft: rgba(240,168,60,.14);
+  --gp:      #9d7cf5;
+  --pladeluxe: #62b8a8;
+  --memorial:  #c9a227;
+
+  /* Colecciones secundarias: tonos suaves a proposito. Con varias barras en
+     la cabecera, si todas gritan igual se pierde cual importa. */
+  --emolgear:  #ff4d5e;
+  --gavarion:  #7fa8c9;
+
+  /* Estados de producto */
+  --pending:    #667085;
+  --reserved:   #e0a63a;
+  --owned:      #37d67a;
+  --owned-soft: rgba(55,214,122,.13);
+
+  /* Metricas */
+  --radius:   14px;
+  --radius-s: 9px;
+  --gap:      18px;
+  --panel-w:  410px;
+
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ===========================================================================
+   2. BASE
+   =========================================================================== */
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; scroll-padding-top:150px; }
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--font); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{ font:inherit; color:inherit; cursor:pointer; }
+img{ max-width:100%; display:block; }
+
+/* Halo de fondo para que el oscuro no se sienta plano */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(232,72,79,.10), transparent 60%),
+    radial-gradient(900px 460px at 92% -4%, rgba(53,201,216,.08), transparent 62%);
+}
+
+/* ===========================================================================
+   3. CABECERA — titulo + progreso global + acceso a las checklists
+   =========================================================================== */
+.header{
+  position:sticky; top:0; z-index:40;
+  background:rgba(11,13,18,.93); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.header__inner{
+  max-width:1560px; margin:0 auto; padding:14px 26px;
+  display:flex; align-items:center; gap:26px; flex-wrap:wrap;
+}
+.brand{ display:flex; flex-direction:column; gap:2px; margin-right:auto; }
+.brand__title{
+  margin:0; font-size:20px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+}
+.brand__title span{ color:var(--dx); }
+.brand__sub{
+  font-size:11px; color:var(--text-mute);
+  letter-spacing:.09em; text-transform:uppercase;
+}
+
+.mini-stats{ display:flex; gap:11px; flex-wrap:wrap; }
+.mini-stat{
+  min-width:152px; padding:9px 13px; border-radius:var(--radius-s);
+  background:var(--surface-1); border:1px solid var(--border);
+}
+.mini-stat__top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.mini-stat__label{
+  font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.mini-stat__count{ font-size:12px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+.mini-stat__bar{
+  height:4px; margin-top:7px; border-radius:99px;
+  background:var(--surface-3); overflow:hidden;
+}
+.mini-stat__fill{ height:100%; width:0; border-radius:99px; transition:width .35s ease; }
+
+/* Cada coleccion con su color, a intensidad plena: lo que hace que el
+   coleccionable principal mande es que rojo y turquesa son los tonos mas
+   fuertes, no atenuar los demas. Las secundarias ocupan menos ancho. */
+.mini-stat--dx        .mini-stat__label{ color:var(--dx); }
+.mini-stat--dx        .mini-stat__fill { background:var(--dx); }
+.mini-stat--sg        .mini-stat__label{ color:var(--sg); }
+.mini-stat--sg        .mini-stat__fill { background:var(--sg); }
+.mini-stat--gp        .mini-stat__label{ color:var(--gp); }
+.mini-stat--gp        .mini-stat__fill { background:var(--gp); }
+.mini-stat--pladeluxe .mini-stat__label{ color:var(--pladeluxe); }
+.mini-stat--pladeluxe .mini-stat__fill { background:var(--pladeluxe); }
+.mini-stat--memorial  .mini-stat__label{ color:var(--memorial); }
+.mini-stat--memorial  .mini-stat__fill { background:var(--memorial); }
+.mini-stat--gavarion  { min-width:138px; }
+.mini-stat--gavarion  .mini-stat__label{ color:var(--gavarion); }
+.mini-stat--gavarion  .mini-stat__fill { background:var(--gavarion); }
+
+.btn-panel{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--dx); color:#1a0709; border:0;
+  padding:9px 16px; border-radius:99px; font-weight:700; font-size:13px;
+  transition:filter .15s ease;
+}
+.btn-panel:hover{ filter:brightness(1.1); }
+
+/* ===========================================================================
+   4. ACORDEON DE MES (categoria raiz)
+   =========================================================================== */
+.main{ position:relative; z-index:1; max-width:1560px; margin:0 auto; padding:30px 26px 90px; }
+
+.month{
+  background:var(--surface-1); border:1px solid var(--border);
+  border-radius:var(--radius); margin-bottom:16px; overflow:hidden;
+}
+/* Resalta la wave mas proxima que aun no ha salido */
+.month--next{ border-color:rgba(232,72,79,.45); box-shadow:0 0 0 1px rgba(232,72,79,.14); }
+/* Mes ya pasado: se atenua para que no compita con lo que esta por venir */
+.month--past{ opacity:.62; }
+.month--past:hover{ opacity:1; }
+
+.month__head{
+  width:100%; display:flex; align-items:center; gap:14px;
+  background:none; border:0; padding:17px 20px; text-align:left;
+}
+.month__chevron{ width:17px; height:17px; color:var(--text-mute); transition:transform .22s ease; flex:none; }
+.month[data-open="true"] .month__chevron{ transform:rotate(90deg); }
+.month__title{ font-size:16.5px; font-weight:700; letter-spacing:.02em; }
+.month__drops{ font-size:11.5px; color:var(--text-mute); }
+.month__meta{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+.chip{
+  font-size:11px; padding:3.5px 10px; border-radius:99px;
+  background:var(--surface-3); color:var(--text-dim); white-space:nowrap;
+}
+.chip--next{ background:var(--dx-soft); color:var(--dx); font-weight:700; }
+.chip--done{ background:var(--owned-soft); color:var(--owned); font-weight:700; }
+.chip--count{ font-variant-numeric:tabular-nums; }
+
+/* Animacion con max-height: sin librerias y sin saltos de layout */
+.month__body{ max-height:0; overflow:hidden; transition:max-height .32s ease; }
+.month[data-open="true"] .month__body{ max-height:20000px; }
+.month__inner{ padding:0 20px 22px; }
+
+/* ===========================================================================
+   5. SUBCATEGORIA + GRID DE TARJETAS
+   =========================================================================== */
+.subcat{ margin-top:24px; }
+.subcat__head{ display:flex; align-items:center; gap:12px; margin-bottom:13px; }
+.subcat__name{
+  font-size:11.5px; font-weight:700; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--text-dim);
+}
+.subcat__rule{ flex:1; height:1px; background:var(--border); }
+.subcat__n{ font-size:11px; color:var(--text-mute); font-variant-numeric:tabular-nums; }
+
+.grid{
+  display:grid; gap:var(--gap);
+  grid-template-columns:repeat(auto-fill, minmax(232px, 1fr));
+}
+
+/* ---- Tarjeta ---- */
+.card{
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+  display:flex; flex-direction:column;
+  transition:border-color .16s ease, transform .16s ease;
+}
+.card:hover{ border-color:var(--border-strong); transform:translateY(-2px); }
+.card[data-state="owned"]{ border-color:rgba(55,214,122,.4); }
+.card[data-state="reserved"]{ border-color:rgba(224,166,58,.36); }
+
+/* Producto que ya no hace falta porque viene dentro de otro que tienes.
+   Se atenua: aqui "cubierto" significa "no necesitas comprarlo". */
+.card[data-covered="true"]{ opacity:.58; }
+.card[data-covered="true"]:hover{ opacity:1; }
+
+.card--flash{ animation:flash 1.5s ease; }
+@keyframes flash{
+  0%,100%{ box-shadow:0 0 0 0 transparent; }
+  22%    { box-shadow:0 0 0 3px var(--dx); }
+}
+
+/* Zona de imagen con relacion fija: el grid no baila con fotos dispares */
+.card__media{
+  position:relative; aspect-ratio:1/1; background:var(--surface-3);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.card__img{ width:100%; height:100%; object-fit:contain; position:relative; z-index:1; }
+
+/* Placeholder visible mientras la portada no cargue */
+.card__ph{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:7px;
+  color:var(--text-mute); font-size:11px;
+  background:repeating-linear-gradient(45deg,var(--surface-3) 0 10px,var(--surface-2) 10px 20px);
+}
+/* En cuanto carga, fuera el rayado: si no se cuela por los bordes del contain */
+.card__media.is-loaded .card__ph{ display:none; }
+
+.card__badges{ position:absolute; top:9px; left:9px; z-index:2; display:flex; gap:5px; flex-wrap:wrap; }
+.badge{
+  font-size:9.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase;
+  padding:3px 7px; border-radius:5px; backdrop-filter:blur(4px);
+}
+.badge--dx{ background:var(--dx-soft); color:var(--dx); border:1px solid rgba(232,72,79,.4); }
+.badge--sg{ background:var(--sg-soft); color:var(--sg); border:1px solid rgba(53,201,216,.4); }
+.badge--random{ background:rgba(127,168,201,.16); color:var(--gavarion); border:1px solid rgba(127,168,201,.4); }
+.badge--promo{ background:rgba(201,162,39,.16); color:var(--memorial); border:1px solid rgba(201,162,39,.4); }
+.badge--sg,.badge--gp,.badge--pladeluxe,.badge--memorial{ background:var(--surface-3); color:var(--text-dim); border:1px solid var(--border-strong); }
+.badge--gp{ color:var(--gp); }
+.badge--pladeluxe{ color:var(--pladeluxe); }
+.badge--memorial{ color:var(--memorial); }
+.badge--pb{ background:rgba(255,77,94,.12); color:var(--dx); border:1px solid rgba(255,77,94,.35); }
+/* Ventana de reservas de un P-Bandai. Va bajo la fila del precio, en el mismo
+   tono que la fecha: la salida no pierde su sitio y el cierre de reservas
+   -que es lo que de verdad se te puede pasar- queda a la vista. */
+.card__resv{ font-size:10.5px; color:var(--text-mute); margin-top:5px;
+             display:flex; align-items:center; gap:5px; }
+/* Producto que pertenece a mas de una subcategoria */
+.badge--cross{ background:var(--surface-1); color:var(--text-dim); border:1px solid var(--border-strong); }
+
+/* Marca de obtenido, esquina superior derecha */
+.card__tick{
+  position:absolute; top:9px; right:9px; z-index:2;
+  width:23px; height:23px; border-radius:50%;
+  background:var(--owned); color:#04240f;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:900;
+  opacity:0; transform:scale(.5); transition:all .18s ease;
+}
+.card[data-state="owned"] .card__tick{ opacity:1; transform:scale(1); }
+
+.card__body{ padding:13px 14px 14px; display:flex; flex-direction:column; gap:9px; flex:1; }
+.card__title{ margin:0; font-size:13px; font-weight:700; line-height:1.35; }
+.card__covered{
+  margin:0; font-size:11px; color:var(--owned);
+  background:var(--owned-soft); padding:5px 8px; border-radius:var(--radius-s);
+}
+.card__row{ margin-top:auto; display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.card__price{ font-size:14.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+.card__price--tbd{ font-size:11.5px; font-weight:600; color:var(--text-mute); }
+.card__date{ font-size:11px; color:var(--text-dim); white-space:nowrap; }
+/* Ya salio: se apaga para que destaque lo que aun esta por venir */
+.card__date--past{ color:var(--text-mute); }
+
+/* ---- Selector de estado ---- */
+.states{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.state-btn{
+  background:var(--surface-3); border:1px solid var(--border);
+  border-radius:var(--radius-s); padding:6px 3px;
+  font-size:10.5px; font-weight:600; color:var(--text-dim);
+  transition:all .14s ease;
+}
+.state-btn:hover{ border-color:var(--border-strong); color:var(--text); }
+.state-btn[data-state="reserved"][aria-pressed="true"]{
+  background:rgba(224,166,58,.17); border-color:var(--reserved); color:var(--reserved);
+}
+.state-btn[data-state="owned"][aria-pressed="true"]{
+  background:var(--owned-soft); border-color:var(--owned); color:var(--owned);
+}
+.state-btn[data-state="pending"][aria-pressed="true"]{
+  background:var(--surface-1); border-color:var(--border-strong); color:var(--text);
+}
+
+/* ===========================================================================
+   6. DESPLEGABLE DE CONTENIDOS  (<details> nativo: accesible y sin JS extra)
+   =========================================================================== */
+.contents{ border:1px dashed var(--border-strong); border-radius:var(--radius-s); }
+/* Contenido garantizado: borde continuo. Caja sorpresa: punteado. */
+.contents--fijo{ border-style:solid; }
+.contents__toggle{
+  list-style:none; cursor:pointer; display:flex; align-items:center; gap:7px;
+  padding:7px 10px; font-size:11px; font-weight:600; color:var(--text-dim);
+}
+.contents__toggle::-webkit-details-marker{ display:none; }
+.contents__toggle:hover{ color:var(--text); }
+.contents__n{
+  margin-left:auto; background:var(--surface-3); color:var(--text-dim);
+  border-radius:99px; padding:1px 7px; font-size:10px; font-variant-numeric:tabular-nums;
+}
+.contents__arrow{ transition:transform .2s ease; flex:none; }
+.contents[open] .contents__arrow{ transform:rotate(90deg); }
+.contents__list{ list-style:none; margin:0; padding:0 10px 6px; display:flex; flex-direction:column; gap:3px; }
+.contents__item{ display:flex; align-items:center; gap:7px; font-size:11px; color:var(--text-mute); }
+.contents__item--owned{ color:var(--owned); }
+.contents__thumb{
+  width:15px; height:15px; border-radius:4px; background:var(--surface-3);
+  display:flex; align-items:center; justify-content:center; font-size:7px; flex:none;
+}
+.contents__name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.contents__dot{
+  margin-left:auto; width:6px; height:6px; border-radius:50%;
+  background:var(--surface-3); border:1px solid var(--border-strong); flex:none;
+}
+.contents__item--owned .contents__dot{ background:var(--owned); border-color:var(--owned); }
+.contents__note{ margin:0; padding:0 10px 9px; font-size:10px; color:var(--text-mute); line-height:1.4; }
+
+/* ===========================================================================
+   7. VISOR DE GALERIA
+   =========================================================================== */
+.viewer{
+  position:fixed; inset:0; z-index:70; background:rgba(6,7,11,.94);
+  display:none; align-items:center; justify-content:center; padding:56px 64px;
+}
+.viewer[data-open="true"]{ display:flex; }
+.viewer__img{ max-width:100%; max-height:100%; object-fit:contain; }
+.viewer__bar{
+  position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:14px;
+  padding:13px 18px; font-size:12.5px; color:var(--text-dim);
+  background:linear-gradient(rgba(0,0,0,.6), transparent);
+}
+.viewer__title{ font-weight:700; color:var(--text); }
+.viewer__count{ font-variant-numeric:tabular-nums; }
+.viewer__close{ margin-left:auto; background:none; border:0; font-size:27px; line-height:1; color:var(--text-dim); }
+.viewer__close:hover{ color:var(--text); }
+.viewer__nav{
+  position:absolute; top:50%; transform:translateY(-50%);
+  background:var(--surface-2); border:1px solid var(--border-strong);
+  width:42px; height:42px; border-radius:50%; font-size:21px; color:var(--text);
+}
+.viewer__nav:hover{ background:var(--surface-3); }
+.viewer__prev{ left:14px; }
+.viewer__next{ right:14px; }
+
+/* ===========================================================================
+   8. PANEL LATERAL — CHECKLISTS
+   =========================================================================== */
+.backdrop{
+  position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.6);
+  opacity:0; pointer-events:none; transition:opacity .22s ease;
+}
+.backdrop[data-open="true"]{ opacity:1; pointer-events:auto; }
+
+.panel{
+  position:fixed; top:0; right:0; bottom:0; z-index:60; width:var(--panel-w); max-width:100%;
+  background:var(--surface-1); border-left:1px solid var(--border);
+  display:flex; flex-direction:column;
+  transform:translateX(100%); transition:transform .26s cubic-bezier(.4,0,.2,1);
+}
+.panel[data-open="true"]{ transform:none; }
+.panel__head{ padding:18px 20px 14px; border-bottom:1px solid var(--border); }
+.panel__top{ display:flex; align-items:center; gap:12px; }
+.panel__title{ margin:0; font-size:15px; font-weight:800; letter-spacing:.03em; }
+.panel__close{ margin-left:auto; background:none; border:0; font-size:25px; line-height:1; color:var(--text-dim); }
+.panel__close:hover{ color:var(--text); }
+
+/* Pestanas: una checklist independiente por coleccion. Nunca apiladas:
+   quien sigue una sola no deberia recorrer las demas para llegar a la suya. */
+.panel__tabs{
+  display:flex; gap:4px; margin-top:14px; padding:3px;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:9px;
+}
+.panel__tab{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:7px 4px; border:0; background:none; border-radius:6px;
+  font-size:11px; font-weight:700; letter-spacing:.03em; color:var(--text-mute);
+  transition:background .15s ease, color .15s ease;
+}
+.panel__tab:hover{ background:var(--surface-3); color:var(--text-dim); }
+.panel__tab[aria-selected="true"]{ background:var(--surface-3); color:var(--text); }
+.panel__tab-n{ font-size:10px; font-weight:600; color:var(--text-mute); font-variant-numeric:tabular-nums; }
+.panel__tab--emolgear[aria-selected="true"] .panel__tab-n{ color:var(--dx); }
+.panel__tab--gavarion[aria-selected="true"] .panel__tab-n{ color:var(--gavarion); }
+
+.panel__hint{
+  margin:8px 0 0; font-size:11.5px; color:var(--text-mute); line-height:1.45;
+  min-height:32px;   /* evita que el panel salte de alto al cambiar de pestana */
+}
+.panel__hint strong{ color:var(--text-dim); }
+.panel__filter{
+  display:flex; align-items:center; gap:8px; margin-top:13px;
+  font-size:12px; color:var(--text-dim); cursor:pointer;
+}
+.panel__filter input{ accent-color:var(--dx); width:15px; height:15px; cursor:pointer; }
+.panel__body{ flex:1; overflow-y:auto; padding:8px 20px 40px; }
+.panel__body::-webkit-scrollbar{ width:9px; }
+.panel__body::-webkit-scrollbar-thumb{ background:var(--surface-3); border-radius:9px; }
+
+/* Bloque por linea (DX / SG) */
+.line{ margin-top:20px; }
+.line__head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.line__name{ font-size:13px; font-weight:800; letter-spacing:.12em; }
+.line__count{ margin-left:auto; font-size:12px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+.line__bar{ height:5px; border-radius:99px; background:var(--surface-3); overflow:hidden; margin-bottom:14px; }
+.line__fill{ height:100%; width:0; border-radius:99px; transition:width .35s ease; }
+.line--dx .line__name{ color:var(--dx); }  .line--dx .line__fill{ background:var(--dx); }
+.line--sg .line__name{ color:var(--sg); }  .line--sg .line__fill{ background:var(--sg); }
+.line--gp .line__name{ color:var(--gp); }  .line--gp .line__fill{ background:var(--gp); }
+.line--pladeluxe .line__name{ color:var(--pladeluxe); }
+.line--pladeluxe .line__fill{ background:var(--pladeluxe); }
+.line--memorial  .line__name{ color:var(--memorial); }
+.line--memorial  .line__fill{ background:var(--memorial); }
+.line--gavarion  .line__name{ color:var(--gavarion); }
+.line--gavarion  .line__fill{ background:var(--gavarion); }
+
+/* Grupo por familia dentro de la linea */
+.group{ margin-bottom:16px; }
+.group__head{
+  display:flex; align-items:baseline; gap:8px; margin-bottom:7px;
+  font-size:10.5px; font-weight:700; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--text-mute);
+}
+.group__n{ margin-left:auto; font-variant-numeric:tabular-nums; }
+
+/* Fila de pieza. Sin caja ni borde: con 25 piezas en pantalla, una tarjeta por
+   fila convierte la lista en un muro. El fondo aparece solo al pasar por
+   encima, y el estado lo lleva el punto. */
+.item{
+  width:100%; display:flex; align-items:flex-start; gap:9px; text-align:left;
+  padding:7px 9px; border-radius:7px; margin-bottom:3px; cursor:pointer;
+  transition:background .15s ease;
+}
+.item:hover{ background:var(--surface-2); }
+.item__dot{
+  flex:0 0 auto; margin-top:5px; width:8px; height:8px; border-radius:50%;
+  background:var(--surface-3); box-shadow:inset 0 0 0 1px var(--border-strong);
+}
+.item--owned   .item__dot{ background:var(--owned);    box-shadow:none; }
+.item--partial .item__dot{ background:var(--reserved); box-shadow:none; }
+.item__main{ flex:1; min-width:0; }
+.item__name{ display:block; font-size:12.5px; color:var(--text-dim); }
+.item--owned .item__name, .item--partial .item__name{ color:var(--text); font-weight:600; }
+.item__meta{ display:block; font-size:10.5px; color:var(--text-mute); margin-top:1px; }
+
+/* Sub-marcas de variante */
+.item__vars{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.var-chip{
+  padding:2px 6px; border-radius:5px; font-size:9.5px; font-weight:700;
+  letter-spacing:.04em; text-transform:uppercase;
+  background:var(--surface-3); color:var(--text-mute);
+}
+.var-chip[data-goto]{ cursor:pointer; transition:background .15s ease, color .15s ease; }
+.var-chip[data-goto]:hover{ background:var(--dx-soft); color:var(--dx); }
+.var-chip--owned{ background:var(--owned-soft); color:var(--owned); }
+
+.panel__empty{ padding:22px 4px; text-align:center; font-size:12px; color:var(--text-mute); }
+
+/* ===========================================================================
+   9. RESPONSIVE
+   =========================================================================== */
+@media (max-width:1080px){
+  .header__inner{ gap:14px; padding:12px 18px; }
+  .mini-stats{ order:3; width:100%; }
+  .mini-stat{ flex:1; min-width:0; }
+  .main{ padding:22px 16px 70px; }
+  .month__inner{ padding:0 14px 18px; }
+  .grid{ grid-template-columns:repeat(auto-fill, minmax(178px,1fr)); gap:13px; }
+}
+@media (max-width:560px){
+  .brand__title{ font-size:17px; }
+  .brand__sub{ display:none; }
+  .month__drops{ display:none; }
+  .grid{ grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); }
+  .viewer{ padding:52px 12px; }
+  .viewer__nav{ width:36px; height:36px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================================================
+     CABECERA
+     ========================================================================== -->
+<header class="header">
+  <div class="header__inner">
+    <div class="brand">
+      <h1 class="brand__title">SUPER SPACE SHERIFF <span>GAVAN INFINITY</span></h1>
+      <span class="brand__sub">Calendario de waves &amp; checklist EMOLGEAR</span>
+    </div>
+
+    <!-- Progreso global; se rellena desde JS -->
+    <div class="mini-stats" id="miniStats"></div>
+
+    <button class="btn-panel" id="openPanel" aria-haspopup="dialog">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      Checklists
+    </button>
+  </div>
+</header>
+
+<!-- ==========================================================================
+     CATALOGO — se genera por completo desde JS
+     ========================================================================== -->
+<main class="main" id="catalog"></main>
+
+<!-- ==========================================================================
+     VISOR DE GALERIA — superposicion sobre el catalogo, no una segunda pagina
+     ========================================================================== -->
+<div class="viewer" id="viewer" data-open="false" role="dialog" aria-modal="true">
+  <div class="viewer__bar">
+    <span class="viewer__title"></span>
+    <span class="viewer__count"></span>
+    <button class="viewer__close" aria-label="Cerrar galeria">&times;</button>
+  </div>
+  <button class="viewer__nav viewer__prev" aria-label="Anterior">&#8249;</button>
+  <img class="viewer__img" alt="">
+  <button class="viewer__nav viewer__next" aria-label="Siguiente">&#8250;</button>
+</div>
+
+<!-- ==========================================================================
+     PANEL LATERAL: CHECKLISTS
+     Una pestana por coleccion. Nunca apiladas: hay quien sigue solo los
+     Emolgear y a ese pasar por las armas para llegar a lo suyo no le sirve.
+     ========================================================================== -->
+<div class="backdrop" id="backdrop" data-open="false"></div>
+
+<aside class="panel" id="panel" data-open="false" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="panel__head">
+    <div class="panel__top">
+      <h2 class="panel__title" id="panelTitle">Checklist</h2>
+      <button class="panel__close" id="closePanel" aria-label="Cerrar checklist">&times;</button>
+    </div>
+    <div class="panel__tabs" id="panelTabs" role="tablist"></div>
+    <p class="panel__hint" id="panelHint"></p>
+    <label class="panel__filter">
+      <input type="checkbox" id="hideOwned"> Ocultar los que ya tengo
+    </label>
+  </div>
+  <div class="panel__body" id="panelBody"></div>
+</aside>
+
+<script>
+/* ===========================================================================
+   BLOQUE 1 · CONFIGURACION
+   =========================================================================== */
+/* Orden fijo de subcategorias dentro de cada mes. Si una no tiene productos
+   ese mes, simplemente no se dibuja. */
+const CATEGORY_ORDER = [
+  /* Figuras primero: es lo que se mira de un vistazo. */
+  "TAF", "SHF", "MEGA SCALE FIGURE", "SOFTVINYL", "PLA DELUXE NEO",
+  /* Canales de golosineria y gashapon. */
+  "GP GASHAPON", "SG MINIPLA", "SG YU-DO", "SG RANDOM BOX",
+  /* Linea DX de juguete. ARMAS son los Gavarion Blade: son los unicos que no
+     traen unidad, asi que no van con los demas Gavarion. */
+  "DX SETS", "DX GAVARION", "ARMAS", "DX EMOLGEAR SETS", "DX RANDOM BOX",
+  /* Reediciones a escala adulta y premios de campana. */
+  "MEMORIAL EDITION", "EMOLGEAR PROMOCIONALES"
+];
+
+/* Subcategorias cuyo contenido es sorpresa -> "Ver posibles contenidos". */
+const RANDOM_BOX_CATEGORIES = ["DX RANDOM BOX", "SG RANDOM BOX", "GP GASHAPON"];
+
+/* Distintivo de linea que lleva la tarjeta.
+   Myth y Omegahorn solo tenian DX y SG, asi que al motor le bastaba con
+   `category.startsWith("SG")`. Aqui hay cinco canales y una figura de
+   Tamashii no es "DX", asi que se declara por categoria. Sin entrada, sin
+   distintivo: es mejor no poner nada que poner una linea equivocada. */
+const CATEGORY_BADGE = {
+  "DX SETS":"DX", "DX GAVARION":"DX", "ARMAS":"DX",
+  "DX EMOLGEAR SETS":"DX", "DX RANDOM BOX":"DX",
+  "SG MINIPLA":"SG", "SG YU-DO":"SG", "SG RANDOM BOX":"SG",
+  "GP GASHAPON":"GP",
+  "PLA DELUXE NEO":"PLA DELUXE",
+  "MEMORIAL EDITION":"MEMORIAL"
+};
+
+/* Rotulo visible de cada mes. */
+const MONTHS = {
+  "2026-02": "Febrero 2026",
+  "2026-03": "Marzo 2026",
+  "2026-04": "Abril 2026",
+  "2026-05": "Mayo 2026",
+  "2026-06": "Junio 2026",
+  "2026-07": "Julio 2026",
+  "2026-08": "Agosto 2026",
+  "2026-10": "Octubre 2026",
+  "2026-11": "Noviembre 2026",
+  "2026-12": "Diciembre 2026"
+};
+
+const MONTH_NAMES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
+                     "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MONTH_ABBR  = ["ene","feb","mar","abr","may","jun",
+                     "jul","ago","sep","oct","nov","dic"];
+
+/* ---------------------------------------------------------------------------
+   LAS DOS COLECCIONES
+
+   `emolgear` es el gimmick de la temporada: piezas con forma de pila que se
+   meten en el DX Gavarion Trigger y estan repartidas entre sets, cajas
+   sorpresa, armas y premios. Es la razon de ser de la pagina.
+
+   `gavarion` es secundaria: las armas y sus unidades. Cada una sale en su
+   caja DX y ademas como kit Pla Deluxe, asi que es una coleccion repartida
+   igual que los Kakuzyu de Omegahorn, no una categoria de productos.
+   --------------------------------------------------------------------------- */
+const COLECCIONES = {
+  "emolgear": {
+    label:"Emolgear", principal:true, slug:"emolgear",
+    hint:"Marca un producto como <strong>Obtenido</strong> y sus Emolgear se cuentan aqui. Cada linea va aparte: tienen piezas que la otra no saca."
+  },
+  "gavarion": {
+    label:"Gavarion", slug:"gavarion",
+    hint:"Las armas y sus unidades, coleccionable <strong>secundario</strong>. El kit Pla Deluxe cuenta aparte del DX: es otro molde, no el mismo juguete."
+  }
+};
+
+/* Familias dentro de una coleccion; el orden aqui es el orden en el panel.
+   Las cuatro clases de Emolgear salen del arte de caja de las Random Box:
+   sin sufijo, アナザーver., ネガver. y 超次元. `Dark ver.` NO aparece nunca en
+   un Emolgear; es de los Gavarion. */
+const FAMILIAS = {
+  "emolgear":           "Emolgear",
+  "emolgear-another":   "Emolgear Another ver.",
+  "emolgear-nega":      "Emolgear Nega ver.",
+  "emolgear-chojigen":  "Emolgear Superdimensional",
+  "emolgear-special":   "Emolgear Special ver.",
+  "gavarion":           "Gavarion",
+  "gavarion-blade":     "Gavarion Blade",
+  "unidad":             "Unidades"
+};
+
+/* Lineas de coleccion, con contadores separados. Una pieza de una linea nunca
+   es variante de otra: son moldes y canales distintos y ninguna completa a la
+   otra. Una coleccion solo dibuja las lineas en las que tiene piezas. */
+const LINES = {
+  DX:        "LINEA DX",
+  SG:        "LINEA SG",
+  GP:        "LINEA GP",
+  PLADELUXE: "PLA DELUXE",
+  MEMORIAL:  "MEMORIAL EDITION"
+};
+
+/* Piezas no coleccionables que si determinan si un producto suelto sigue
+   haciendo falta. Solo lo lee tools/audit.py. Vacio: aqui las armas y las
+   unidades SI son coleccionables, asi que van en `contains` y la auditoria
+   deduce la cobertura sola. */
+const COMPONENTES = {};
+
+/* Categorias que ademas tendrian checklist propia de producto. Vacio de
+   momento: se anaden cuando alguna crezca lo bastante para que su lista
+   aporte algo. */
+const PRODUCT_CHECKLISTS = [];
+
+/* Estados de producto. Solo "owned" alimenta las checklists. */
+const STATES = { pending:"Pendiente", reserved:"Reservado", owned:"Obtenido" };
+
+/* Moneda para formatear precios. */
+const CURRENCY = { symbol:"\u00a5", locale:"ja-JP" };
+
+
+/* ===========================================================================
+   BLOQUE 2 · CATALOGO MAESTRO DE PIEZAS  (fuente de verdad de las checklists)
+   ---------------------------------------------------------------------------
+   Cada entrada:
+     id         -> identificador unico, usado en `contains` de los productos
+     name       -> nombre visible
+     collection -> clave de COLECCIONES
+     type       -> clave de FAMILIAS; agrupa dentro del panel
+     line       -> clave de LINES. Contadores separados.
+     meaning    -> OPCIONAL. Traduccion del nombre, como pista en el panel.
+     variants   -> OPCIONAL. Versiones de la MISMA pieza dentro de la misma
+                   linea. La pieza cuenta UNA vez; las variantes son sub-marcas.
+
+   NOMENCLATURA. Las grafias salen del arte de caja de las Random Box, no de
+   la web: la ficha en ingles recorta vocales que el katakana conserva
+   (Gekido por ゲキドー, Kanky por カンキー, Yada por ヤーダ). Reglas fijadas:
+     · Las cuatro clases son las de la caja: sin sufijo, Another ver.,
+       Nega ver. y Superdimensional (超次元).
+     · `Dark ver.` NO existe en un Emolgear. Es de los Gavarion y sus
+       unidades. `Nega ver.` no aparece nunca fuera de un Emolgear.
+     · Los macrones estan sin decidir: hoy se escriben desdoblados.
+
+   Una pieza de una linea nunca es variante de otra: va como entrada propia.
+   Es el caso de las Random Box: cada diseno es un SKU, y tratarlos como
+   variantes haria que sacar el normal marcase la linea entera mientras te
+   sigue faltando algo que solo se consigue con otra compra.
+   =========================================================================== */
+const PIEZAS_CATALOG = [
+
+  /* ============== EMOLGEAR / LINEA DX / sin sufijo ================= */
+  { id:"eg-gekido",                    name:"Gekido Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-hisoo",                     name:"Hisoo Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-tokimekki",                 name:"Tokimekki Emolgear",                       collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-mitchitari",                name:"Mitchitari Emolgear",                      collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-lonelynu",                  name:"Lonelynu Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-hazui",                     name:"Hazui Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-darui",                     name:"Darui Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-kanki",                     name:"Kanki Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-yada",                      name:"Yada Emolgear",                            collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-kitine",                    name:"Kitine Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-sukatto",                   name:"Sukatto Emolgear",                         collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-shinpeda",                  name:"Shinpeda Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-maikka",                    name:"Maikka Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-moikka",                    name:"Moikka Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-agaru",                     name:"Agaru Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-doshiyon",                  name:"Doshiyon Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-flat",                      name:"Flat Emolgear",                            collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-kigu",                      name:"Kigu Emolgear",                            collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-yakkamin",                  name:"Yakkamin Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-kofunga",                   name:"Kofunga Emolgear",                         collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-tsumanna",                  name:"Tsumanna Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-yutoricchi",                name:"Yutoricchi Emolgear",                      collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-hatenazoda",                name:"Hatenazoda Emolgear",                      collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-happiku",                   name:"Happiku Emolgear",                         collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-zaiaku",                    name:"Zaiaku Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-yoriso",                    name:"Yoriso Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-kuiru",                     name:"Kuiru Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+
+  /* ============== EMOLGEAR / LINEA DX / Another ver. =============== */
+  { id:"eg-gekido-another",            name:"Gekido Emolgear (Another ver.)",           collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-hisoo-another",             name:"Hisoo Emolgear (Another ver.)",            collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-lonelynu-another",          name:"Lonelynu Emolgear (Another ver.)",         collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-hazui-another",             name:"Hazui Emolgear (Another ver.)",            collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-darui-another",             name:"Darui Emolgear (Another ver.)",            collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-yada-another",              name:"Yada Emolgear (Another ver.)",             collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-kanki-another",             name:"Kanki Emolgear (Another ver.)",            collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-shinpeda-another",          name:"Shinpeda Emolgear (Another ver.)",         collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-doshiyon-another",          name:"Doshiyon Emolgear (Another ver.)",         collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-kigu-another",              name:"Kigu Emolgear (Another ver.)",             collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-maikka-another",            name:"Maikka Emolgear (Another ver.)",           collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-hatenazoda-another",        name:"Hatenazoda Emolgear (Another ver.)",       collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-moikka-another",            name:"Moikka Emolgear (Another ver.)",           collection:"emolgear", type:"emolgear-another",     line:"DX" },
+  { id:"eg-flat-another",              name:"Flat Emolgear (Another ver.)",             collection:"emolgear", type:"emolgear-another",     line:"DX" },
+
+  /* =============== EMOLGEAR / LINEA DX / Nega ver. ================= */
+  { id:"eg-hisoo-nega",                name:"Hisoo Emolgear (Nega ver.)",               collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-tokimekki-nega",            name:"Tokimekki Emolgear (Nega ver.)",           collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-mitchitari-nega",           name:"Mitchitari Emolgear (Nega ver.)",          collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-gekido-nega",               name:"Gekido Emolgear (Nega ver.)",              collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-hazui-nega",                name:"Hazui Emolgear (Nega ver.)",               collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-maikka-nega",               name:"Maikka Emolgear (Nega ver.)",              collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-yada-nega",                 name:"Yada Emolgear (Nega ver.)",                collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-agaru-nega",                name:"Agaru Emolgear (Nega ver.)",               collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-kanki-nega",                name:"Kanki Emolgear (Nega ver.)",               collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-flat-nega",                 name:"Flat Emolgear (Nega ver.)",                collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-doshiyon-nega",             name:"Doshiyon Emolgear (Nega ver.)",            collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-tsumanna-nega",             name:"Tsumanna Emolgear (Nega ver.)",            collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-yutoricchi-nega",           name:"Yutoricchi Emolgear (Nega ver.)",          collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-kigu-nega",                 name:"Kigu Emolgear (Nega ver.)",                collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-sukatto-nega",              name:"Sukatto Emolgear (Nega ver.)",             collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-kofunga-nega",              name:"Kofunga Emolgear (Nega ver.)",             collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-hatenazoda-nega",           name:"Hatenazoda Emolgear (Nega ver.)",          collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-happiku-nega",              name:"Happiku Emolgear (Nega ver.)",             collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+  { id:"eg-yakkamin-nega",             name:"Yakkamin Emolgear (Nega ver.)",            collection:"emolgear", type:"emolgear-nega",        line:"DX" },
+
+  /* ========= EMOLGEAR / LINEA DX / Superdimensional (chojigen) ===== */
+  { id:"eg-cj-juspion",                name:"Emolgear Superdimensional Juspion",        collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-kabutack",               name:"Emolgear Superdimensional Kabutack",       collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-spielban",               name:"Emolgear Superdimensional Spielban",       collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-jiban",                  name:"Emolgear Superdimensional Jiban",          collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-bluswat-shou",           name:"Emolgear Superdimensional Blue SWAT Shou",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-robotack",               name:"Emolgear Superdimensional Robotack",       collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-gavan-bushido",          name:"Emolgear Superdimensional Gavan Bushido",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-winspector-fire",        name:"Emolgear Superdimensional Winspector Fire",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-death-gavan",            name:"Emolgear Superdimensional Death Gavan",    collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-sharivan",               name:"Emolgear Superdimensional Sharivan",       collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-gavan-luminous",         name:"Emolgear Superdimensional Gavan Luminous",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-shaider",                name:"Emolgear Superdimensional Shaider",        collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-gavan-raiya",            name:"Emolgear Superdimensional Gavan Raiya",    collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+  { id:"eg-cj-exceedraft-draft-redder",  name:"Emolgear Superdimensional Exceedraft Draft Redder",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
+
+  /* ============= EMOLGEAR / LINEA DX / Special ver. ================ */
+  { id:"eg-gekido-special",            name:"Gekido Emolgear (Special ver.)",           collection:"emolgear", type:"emolgear-special",     line:"DX" },
+
+  /* ============ GAVARION (secundaria) / armas y unidades =========== */
+  { id:"gv-trigger",                   name:"Gavarion Trigger",                         collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-saber",                     name:"Gavarion Saber",                           collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-drill",                     name:"Gavarion Drill",                           collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-crane",                     name:"Gavarion Crane",                           collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-laser",                     name:"Gavarion Laser",                           collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-dornado",                   name:"Gavarion Dornado",                         collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-rifle",                     name:"Gavarion Rifle",                           collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-express",                   name:"Express Gavarion",                         collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-saber-dark",                name:"Gavarion Saber (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-drill-dark",                name:"Gavarion Drill (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-crane-dark",                name:"Gavarion Crane (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-blade",                     name:"Gavarion Blade",                           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
+  { id:"gv-blade-memorial",            name:"Gavarion Blade Memorial Edition",          collection:"gavarion", type:"gavarion-blade",       line:"MEMORIAL" },
+
+  { id:"un-jimangader",                name:"Jimangader GC-R",                          collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-silitainer",                name:"Silitainer WK-2",                          collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-onnikir",                   name:"Onnikir 10Q",                              collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-deejobdan",                 name:"Deejobdan and C",                          collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-itoosha",                   name:"Ito-Osha GI",                              collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-respectron",                name:"Respectron KI",                            collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-bigringer",                 name:"Big Ringer ACE-GO",                        collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-jimangader-dark",           name:"Jimangader GC-R (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-silitainer-dark",           name:"Silitainer WK-2 (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-onnikir-dark",              name:"Onnikir 10Q (Dark ver.)",                  collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-deejobdan-dark",            name:"Deejobdan and C (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-jimangader-pd",             name:"Jimangader GC-R",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-onnikir-pd",                name:"Onnikir 10Q",                              collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-itoosha-pd",                name:"Ito-Osha GI",                              collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-silitainer-pd",             name:"Silitainer WK-2",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-deejobdan-pd",              name:"Deejobdan and C",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-respectron-pd",             name:"Respectron KI",                            collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-bigringer-pd",              name:"Big Ringer ACE-GO",                        collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+];
+
+
+/* ===========================================================================
+   BLOQUE 3 · PRODUCTOS
+   ---------------------------------------------------------------------------
+   Fuentes: toy.bandai.co.jp para la linea DX, bandai.co.jp/candy para SG,
+   tamashiiweb.com para S.H.Figuarts, y el CDN de Akamai para lo exclusivo de
+   Premium Bandai, cuya pagina japonesa geobloquea. Ver REGISTRO.md.
+
+   Solo entran productos con FECHA DE FUENTE OFICIAL. Los que aun no la
+   tienen se quedan fuera hasta que se concrete: inventar un mes para que el
+   acordeon funcione publicaria el invento como si fuera cierto.
+
+   Cada producto:
+     id        -> unico, y es la clave con la que se guarda tu estado.
+                  Convencion <linea>-<producto> en minusculas.
+     title     -> nombre visible, sin el sufijo de contenidos: eso ya vive
+                  dentro de contains.
+     category  -> una de CATEGORY_ORDER
+     date      -> "AAAA-MM-DD". El mes del acordeon se deduce de aqui.
+     dateType  -> "release" | "preorder". Hoy todos son release: ninguna ficha
+                  indica preventa exclusiva online.
+     dateExact -> OPCIONAL, por defecto true. Ponlo a false cuando Bandai haya
+                  anunciado el mes pero no el dia. La fecha sigue haciendo
+                  falta para colocar el producto en su acordeon, pero la
+                  tarjeta muestra "N/D" en vez de inventarse un dia, y ese dia
+                  no cuenta como tanda ni alimenta la cuenta atras.
+     price     -> yenes con impuestos, o null si no hay
+     priceLabel-> OPCIONAL. Matiza o sustituye al precio.
+     alsoIn    -> OPCIONAL. Otras subcategorias donde tambien se lista. Sigue
+                  siendo UN producto: un estado y cuenta una vez en el mes.
+     reemplaza -> OPCIONAL. Productos que dejan de hacer falta si tienes este.
+                  Se declara en el que absorbe, no en el absorbido: asi sacar
+                  un set nuevo es tocar un solo sitio. La cobertura es
+                  transitiva, basta declarar lo que se absorbe directamente.
+     componentes -> OPCIONAL. Piezas que NO son coleccionables y trae la caja.
+                  La pagina no lo usa: sirve para que tools/audit.py deduzca
+                  que set absorbe a cual comparando contenidos.
+     img       -> portada, ruta relativa. PACKAGE si existe, si no 01.
+     gallery   -> todas las fotos, en orden. Se piden solo al abrir el visor.
+     contains  -> piezas incluidas. Formato "id" o "id@variante". Marcar el
+                  producto como Obtenido marca TODAS.
+   =========================================================================== */
+const PRODUCTS = [
+
+  /* =================== 2026-02 =================== */
+  { id:"dx-trigger", title:"DX GAVARION TRIGGER", category:"DX GAVARION",
+    date:"2026-02-14", dateType:"release", price:7480,
+    img:"DX GAVARION/DX GAVARION TRIGGER/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION TRIGGER/01.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/02.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/03.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/04.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/05.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/06.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/07.jpg",
+             "DX GAVARION/DX GAVARION TRIGGER/08.jpg"],
+    contains:["gv-trigger","un-jimangader","eg-gekido"] },
+  { id:"dx-saber", title:"DX GAVARION SABER", category:"DX GAVARION",
+    date:"2026-02-14", dateType:"release", price:3850,
+    img:"DX GAVARION/DX GAVARION SABER/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION SABER/01.jpg",
+             "DX GAVARION/DX GAVARION SABER/02.jpg",
+             "DX GAVARION/DX GAVARION SABER/03.jpg",
+             "DX GAVARION/DX GAVARION SABER/04.jpg",
+             "DX GAVARION/DX GAVARION SABER/05.jpg",
+             "DX GAVARION/DX GAVARION SABER/06.jpg",
+             "DX GAVARION/DX GAVARION SABER/07.jpg",
+             "DX GAVARION/DX GAVARION SABER/08.jpg"],
+    contains:["gv-saber","un-onnikir"] },
+  { id:"dx-drill", title:"DX GAVARION DRILL", category:"DX GAVARION",
+    date:"2026-02-14", dateType:"release", price:3850,
+    img:"DX GAVARION/DX GAVARION DRILL/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION DRILL/01.jpg",
+             "DX GAVARION/DX GAVARION DRILL/02.jpg",
+             "DX GAVARION/DX GAVARION DRILL/03.jpg",
+             "DX GAVARION/DX GAVARION DRILL/04.jpg",
+             "DX GAVARION/DX GAVARION DRILL/05.jpg",
+             "DX GAVARION/DX GAVARION DRILL/06.jpg",
+             "DX GAVARION/DX GAVARION DRILL/07.jpg",
+             "DX GAVARION/DX GAVARION DRILL/08.jpg"],
+    contains:["gv-drill","un-silitainer"] },
+  { id:"dx-narikiri-set", title:"DX GAVARION TRIGGER SUPER NARIKIRI SET", category:"DX SETS",
+    date:"2026-02-14", dateType:"release", price:10670,
+    reemplaza:["dx-trigger","dx-emolgear-set-01","dx-emolgear-set-04"],
+    img:"DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/01.jpg",
+    gallery:["DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/01.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/02.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/03.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/04.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/05.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/06.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/07.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/08.jpg",
+             "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/09.jpg"],
+    contains:["gv-trigger","un-jimangader","eg-gekido","eg-hisoo","eg-kanki","eg-yada","eg-tokimekki","eg-kitine"] },
+  { id:"dx-emolgear-set-01", title:"DX EMOLGEAR SET 01", category:"DX EMOLGEAR SETS",
+    date:"2026-02-14", dateType:"release", price:1320,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 01/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 01/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 01/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 01/03.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 01/04.jpg"],
+    contains:["eg-hisoo","eg-tokimekki"] },
+  { id:"dx-emolgear-set-02", title:"DX EMOLGEAR SET 02", category:"DX EMOLGEAR SETS",
+    date:"2026-02-14", dateType:"release", price:1100,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 02/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 02/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 02/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 02/03.jpg"],
+    contains:["eg-mitchitari","eg-lonelynu"] },
+  { id:"dx-emolgear-set-03", title:"DX EMOLGEAR SET 03", category:"DX EMOLGEAR SETS",
+    date:"2026-02-14", dateType:"release", price:1100,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 03/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 03/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 03/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 03/03.jpg"],
+    contains:["eg-hazui","eg-darui"] },
+  { id:"pd-gcr", title:"PLA DELUXE NEO COSMO GAVARION GC-R", category:"PLA DELUXE NEO",
+    date:"2026-02-14", dateType:"release", price:2200,
+    img:"PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION GC-R/01.jpg",
+    gallery:["PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION GC-R/01.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION GC-R/02.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION GC-R/03.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION GC-R/04.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION GC-R/05.jpg"],
+    contains:["un-jimangader-pd"] },
+  { id:"msf-infinity", title:"MEGA SCALE FIGURE GAVAN INFINITY", category:"MEGA SCALE FIGURE",
+    date:"2026-02-14", dateType:"release", price:6380,
+    img:"MEGA SCALE FIGURE/MEGA SCALE FIGURE GAVAN INFINITY/01.jpg",
+    gallery:["MEGA SCALE FIGURE/MEGA SCALE FIGURE GAVAN INFINITY/01.jpg",
+             "MEGA SCALE FIGURE/MEGA SCALE FIGURE GAVAN INFINITY/02.jpg"],
+    contains:[] },
+  { id:"msf-bushido", title:"MEGA SCALE FIGURE GAVAN BUSHIDO", category:"MEGA SCALE FIGURE",
+    date:"2026-02-14", dateType:"release", price:6380,
+    img:"MEGA SCALE FIGURE/MEGA SCALE FIGURE GAVAN BUSHIDO/01.jpg",
+    gallery:["MEGA SCALE FIGURE/MEGA SCALE FIGURE GAVAN BUSHIDO/01.jpg",
+             "MEGA SCALE FIGURE/MEGA SCALE FIGURE GAVAN BUSHIDO/02.jpg"],
+    contains:[] },
+  { id:"sv-infinity", title:"SOFT VINYL GAVAN INFINITY", category:"SOFTVINYL",
+    date:"2026-02-14", dateType:"release", price:880,
+    img:"SOFTVINYL/SOFT VINYL GAVAN INFINITY/01.jpg",
+    gallery:["SOFTVINYL/SOFT VINYL GAVAN INFINITY/01.jpg",
+             "SOFTVINYL/SOFT VINYL GAVAN INFINITY/02.jpg"],
+    contains:[] },
+  { id:"sv-bushido", title:"SOFT VINYL GAVAN BUSHIDO", category:"SOFTVINYL",
+    date:"2026-02-14", dateType:"release", price:880,
+    img:"SOFTVINYL/SOFT VINYL GAVAN BUSHIDO/01.jpg",
+    gallery:["SOFTVINYL/SOFT VINYL GAVAN BUSHIDO/01.jpg",
+             "SOFTVINYL/SOFT VINYL GAVAN BUSHIDO/02.jpg"],
+    contains:[] },
+  { id:"sv-luminous", title:"SOFT VINYL GAVAN LUMINOUS", category:"SOFTVINYL",
+    date:"2026-02-14", dateType:"release", price:880,
+    img:"SOFTVINYL/SOFT VINYL GAVAN LUMINOUS/01.jpg",
+    gallery:["SOFTVINYL/SOFT VINYL GAVAN LUMINOUS/01.jpg",
+             "SOFTVINYL/SOFT VINYL GAVAN LUMINOUS/02.jpg"],
+    contains:[] },
+  { id:"sg-minipla-first", title:"MINIPLA GAVAN INFINITY FIRST KIT", category:"SG MINIPLA",
+    date:"2026-02-23", dateType:"release", price:396,
+    img:"SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/01.jpg",
+    gallery:["SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/01.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/02.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/03.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/04.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/05.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/06.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/07.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/08.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/09.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/10.jpg"],
+    contains:[] },
+
+  /* =================== 2026-03 =================== */
+  { id:"dx-crane", title:"DX GAVARION CRANE", category:"DX GAVARION",
+    date:"2026-03-07", dateType:"release", price:3850,
+    img:"DX GAVARION/DX GAVARION CRANE/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION CRANE/01.jpg",
+             "DX GAVARION/DX GAVARION CRANE/02.jpg",
+             "DX GAVARION/DX GAVARION CRANE/03.jpg",
+             "DX GAVARION/DX GAVARION CRANE/04.jpg",
+             "DX GAVARION/DX GAVARION CRANE/05.jpg",
+             "DX GAVARION/DX GAVARION CRANE/06.jpg",
+             "DX GAVARION/DX GAVARION CRANE/07.jpg",
+             "DX GAVARION/DX GAVARION CRANE/08.jpg"],
+    contains:["gv-crane","un-deejobdan"] },
+  { id:"dx-blade", title:"DX GAVARION BLADE", category:"ARMAS",
+    date:"2026-03-07", dateType:"release", price:4400,
+    img:"ARMAS/DX GAVARION BLADE/01.jpg",
+    gallery:["ARMAS/DX GAVARION BLADE/01.jpg",
+             "ARMAS/DX GAVARION BLADE/02.jpg",
+             "ARMAS/DX GAVARION BLADE/03.jpg",
+             "ARMAS/DX GAVARION BLADE/04.jpg"],
+    contains:["gv-blade"] },
+  { id:"dx-emolgear-set-04", title:"DX EMOLGEAR SET 04", category:"DX EMOLGEAR SETS",
+    date:"2026-03-07", dateType:"release", price:1320,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 04/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 04/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 04/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 04/03.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 04/04.jpg"],
+    contains:["eg-kanki","eg-yada"] },
+  { id:"dx-emolgear-set-05", title:"DX EMOLGEAR SET 05", category:"DX EMOLGEAR SETS",
+    date:"2026-03-07", dateType:"release", price:1100,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 05/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 05/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 05/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 05/03.jpg"],
+    contains:["eg-sukatto","eg-shinpeda"] },
+  { id:"taf-infinity", title:"TAF GAVAN INFINITY", category:"TAF",
+    date:"2026-03-07", dateType:"release", price:4840,
+    img:"TAF/TAF GAVAN INFINITY/01.jpg",
+    gallery:["TAF/TAF GAVAN INFINITY/01.jpg",
+             "TAF/TAF GAVAN INFINITY/02.jpg"],
+    contains:["eg-gekido-special"] },
+  { id:"taf-bushido", title:"TAF GAVAN BUSHIDO", category:"TAF",
+    date:"2026-03-07", dateType:"release", price:4840,
+    img:"TAF/TAF GAVAN BUSHIDO/01.jpg",
+    gallery:["TAF/TAF GAVAN BUSHIDO/01.jpg",
+             "TAF/TAF GAVAN BUSHIDO/02.jpg"],
+    contains:[] },
+  { id:"taf-luminous", title:"TAF GAVAN LUMINOUS", category:"TAF",
+    date:"2026-03-07", dateType:"release", price:4840,
+    img:"TAF/TAF GAVAN LUMINOUS/01.jpg",
+    gallery:["TAF/TAF GAVAN LUMINOUS/01.jpg",
+             "TAF/TAF GAVAN LUMINOUS/02.jpg"],
+    contains:[] },
+  { id:"promo-choco", title:"PROJECT RED CHOCO", category:"EMOLGEAR PROMOCIONALES",
+    date:"2026-03-09", dateType:"release", price:160,
+    img:"EMOLGEAR PROMOCIONALES/PROJECT RED CHOCO/01.jpg",
+    gallery:["EMOLGEAR PROMOCIONALES/PROJECT RED CHOCO/01.jpg",
+             "EMOLGEAR PROMOCIONALES/PROJECT RED CHOCO/02.jpg",
+             "EMOLGEAR PROMOCIONALES/PROJECT RED CHOCO/03.jpg",
+             "EMOLGEAR PROMOCIONALES/PROJECT RED CHOCO/04.jpg"],
+    contains:[] },
+  { id:"dx-laser", title:"DX GAVARION LASER", category:"DX GAVARION",
+    date:"2026-03-14", dateType:"release", price:3850,
+    img:"DX GAVARION/DX GAVARION LASER/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION LASER/01.jpg",
+             "DX GAVARION/DX GAVARION LASER/02.jpg",
+             "DX GAVARION/DX GAVARION LASER/03.jpg",
+             "DX GAVARION/DX GAVARION LASER/04.jpg",
+             "DX GAVARION/DX GAVARION LASER/05.jpg",
+             "DX GAVARION/DX GAVARION LASER/06.jpg",
+             "DX GAVARION/DX GAVARION LASER/07.jpg",
+             "DX GAVARION/DX GAVARION LASER/08.jpg"],
+    contains:["gv-laser","un-itoosha"] },
+  { id:"dx-emolgear-set-06", title:"DX EMOLGEAR SET 06", category:"DX EMOLGEAR SETS",
+    date:"2026-03-14", dateType:"release", price:1100,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 06/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 06/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 06/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 06/03.jpg"],
+    contains:["eg-maikka","eg-moikka"] },
+  { id:"dx-emolgear-daizer", title:"DX EMOLGEAR DAIZER", category:"DX EMOLGEAR SETS",
+    date:"2026-03-14", dateType:"release", price:3300,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/03.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/04.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR DAIZER/05.jpg"],
+    contains:["eg-flat"] },
+  { id:"sg-minipla-kit01", title:"MINIPLA GAVAN INFINITY KIT 01", category:"SG MINIPLA",
+    date:"2026-03-23", dateType:"release", price:396,
+    img:"SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/01.jpg",
+    gallery:["SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/01.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/02.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/03.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/04.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/05.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/06.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/07.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/08.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/09.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01/10.jpg"],
+    contains:[] },
+  { id:"sg-minipla-kit01-set", title:"MINIPLA GAVAN INFINITY KIT 01 SET", category:"SG MINIPLA",
+    date:"2026-03-23", dateType:"release", price:2376,
+    reemplaza:["sg-minipla-kit01"],
+    img:"SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/01.jpg",
+    gallery:["SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/01.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/02.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/03.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/04.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/05.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/06.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/07.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/08.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/09.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET/10.jpg"],
+    contains:[] },
+  { id:"sv-death-gavan", title:"SOFT VINYL DEATH GAVAN", category:"SOFTVINYL",
+    date:"2026-03-28", dateType:"release", price:990,
+    img:"SOFTVINYL/SOFT VINYL DEATH GAVAN/01.jpg",
+    gallery:["SOFTVINYL/SOFT VINYL DEATH GAVAN/01.jpg",
+             "SOFTVINYL/SOFT VINYL DEATH GAVAN/02.jpg"],
+    contains:[] },
+
+  /* =================== 2026-04 =================== */
+  { id:"dx-dornado", title:"DX GAVARION DORNADO", category:"DX GAVARION",
+    date:"2026-04-18", dateType:"release", price:6600,
+    img:"DX GAVARION/DX GAVARION DORNADO/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION DORNADO/01.jpg",
+             "DX GAVARION/DX GAVARION DORNADO/02.jpg",
+             "DX GAVARION/DX GAVARION DORNADO/03.jpg",
+             "DX GAVARION/DX GAVARION DORNADO/04.jpg",
+             "DX GAVARION/DX GAVARION DORNADO/05.jpg",
+             "DX GAVARION/DX GAVARION DORNADO/06.jpg",
+             "DX GAVARION/DX GAVARION DORNADO/07.jpg"],
+    contains:["gv-dornado","un-respectron"] },
+  { id:"dx-trigger-dornado-set", title:"DX GAVARION TRIGGER ＆ GAVARION DORNADO SET", category:"DX SETS",
+    date:"2026-04-18", dateType:"release", price:14630,
+    reemplaza:["dx-trigger","dx-dornado"],
+    img:"DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/01.jpg",
+    gallery:["DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/01.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/02.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/03.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/04.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/05.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/06.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/07.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/08.jpg",
+             "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/09.jpg"],
+    contains:["gv-trigger","un-jimangader","eg-gekido","gv-dornado","un-respectron"] },
+  { id:"dx-emolgear-set-07", title:"DX EMOLGEAR SET 07", category:"DX EMOLGEAR SETS",
+    date:"2026-04-18", dateType:"release", price:1100,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 07/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR SET 07/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 07/02.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR SET 07/03.jpg"],
+    contains:["eg-agaru","eg-doshiyon"] },
+  { id:"dx-emolgear-raiya-set", title:"DX EMOLGEAR GAVAN RAIYA SET", category:"DX EMOLGEAR SETS",
+    date:"2026-04-18", dateType:"release", price:1650,
+    img:"DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET/01.jpg",
+    gallery:["DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET/01.jpg",
+             "DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET/02.jpg"],
+    contains:["eg-kigu"] },
+  { id:"dx-random-box-01", title:"DX EMOLGEAR RANDOM BOX 01", category:"DX RANDOM BOX",
+    date:"2026-04-18", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 01/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 01/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 01/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 01/03.jpg"],
+    contains:["eg-gekido-another","eg-hisoo-nega","eg-lonelynu-another","eg-hazui-another","eg-tokimekki-nega","eg-mitchitari-nega","eg-cj-juspion","eg-cj-kabutack"] },
+  { id:"dx-random-box-02", title:"DX EMOLGEAR RANDOM BOX 02", category:"DX RANDOM BOX",
+    date:"2026-04-18", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 02/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 02/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 02/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 02/03.jpg"],
+    contains:["eg-hisoo-another","eg-gekido-nega","eg-darui-another","eg-yada-another","eg-hazui-nega","eg-maikka-nega","eg-cj-spielban","eg-cj-jiban"] },
+  { id:"pd-saber-laser", title:"PLA DELUXE NEO COSMO GAVARION SABER ＆ GAVARION LASER", category:"PLA DELUXE NEO",
+    date:"2026-04-18", dateType:"release", price:1760,
+    img:"PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION SABER ＆ GAVARION LASER/01.jpg",
+    gallery:["PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION SABER ＆ GAVARION LASER/01.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION SABER ＆ GAVARION LASER/02.jpg"],
+    contains:["un-onnikir-pd","un-itoosha-pd"] },
+  { id:"sv-raiya", title:"SOFT VINYL GAVAN RAIYA", category:"SOFTVINYL",
+    date:"2026-04-18", dateType:"release", price:990,
+    img:"SOFTVINYL/SOFT VINYL GAVAN RAIYA/01.jpg",
+    gallery:["SOFTVINYL/SOFT VINYL GAVAN RAIYA/01.jpg",
+             "SOFTVINYL/SOFT VINYL GAVAN RAIYA/02.jpg"],
+    contains:[] },
+  { id:"taf-raiya", title:"TAF GAVAN RAIYA", category:"TAF",
+    date:"2026-04-18", dateType:"release", price:4840,
+    img:"TAF/TAF GAVAN RAIYA/01.jpg",
+    gallery:["TAF/TAF GAVAN RAIYA/01.jpg",
+             "TAF/TAF GAVAN RAIYA/02.jpg"],
+    contains:[] },
+  { id:"sg-emolgear-set-01", title:"SG EMOLGEAR SET 01", category:"SG RANDOM BOX",
+    date:"2026-04-27", dateType:"release", price:550,
+    img:"SG RANDOM BOX/SG EMOLGEAR SET 01/01.jpg",
+    gallery:["SG RANDOM BOX/SG EMOLGEAR SET 01/01.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/02.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/03.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/04.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/05.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/06.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/07.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/08.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/09.jpg",
+             "SG RANDOM BOX/SG EMOLGEAR SET 01/10.jpg"],
+    contains:[] },
+
+  /* =================== 2026-05 =================== */
+  { id:"sg-yudo-01", title:"YU-DO GAVAN INFINITY 01", category:"SG YU-DO",
+    date:"2026-05-11", dateType:"release", price:649,
+    img:"SG YU-DO/YU-DO GAVAN INFINITY 01/01.jpg",
+    gallery:["SG YU-DO/YU-DO GAVAN INFINITY 01/01.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/02.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/03.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/04.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/05.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/06.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/07.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/08.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/09.jpg",
+             "SG YU-DO/YU-DO GAVAN INFINITY 01/10.jpg"],
+    contains:[] },
+  { id:"dx-rifle", title:"DX GAVARION RIFLE", category:"DX GAVARION",
+    date:"2026-05-16", dateType:"release", price:7700,
+    img:"DX GAVARION/DX GAVARION RIFLE/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION RIFLE/01.jpg",
+             "DX GAVARION/DX GAVARION RIFLE/02.jpg",
+             "DX GAVARION/DX GAVARION RIFLE/03.jpg",
+             "DX GAVARION/DX GAVARION RIFLE/04.jpg",
+             "DX GAVARION/DX GAVARION RIFLE/05.jpg"],
+    contains:["gv-rifle","un-jimangader-dark","eg-yakkamin-nega"] },
+  { id:"dx-saber-dark", title:"DX GAVARION SABER (DARK VER.)", category:"DX GAVARION",
+    date:"2026-05-16", dateType:"release", price:3850,
+    img:"DX GAVARION/DX GAVARION SABER (DARK VER.)/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION SABER (DARK VER.)/01.jpg",
+             "DX GAVARION/DX GAVARION SABER (DARK VER.)/02.jpg",
+             "DX GAVARION/DX GAVARION SABER (DARK VER.)/03.jpg"],
+    contains:["gv-saber-dark","un-onnikir-dark"] },
+  { id:"dx-drill-dark", title:"DX GAVARION DRILL (DARK VER.)", category:"DX GAVARION",
+    date:"2026-05-16", dateType:"release", price:3850,
+    img:"DX GAVARION/DX GAVARION DRILL (DARK VER.)/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION DRILL (DARK VER.)/01.jpg",
+             "DX GAVARION/DX GAVARION DRILL (DARK VER.)/02.jpg",
+             "DX GAVARION/DX GAVARION DRILL (DARK VER.)/03.jpg"],
+    contains:["gv-drill-dark","un-silitainer-dark"] },
+  { id:"dx-random-box-03", title:"DX EMOLGEAR RANDOM BOX 03", category:"DX RANDOM BOX",
+    date:"2026-05-16", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 03/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 03/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 03/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 03/03.jpg"],
+    contains:["eg-kanki-another","eg-kofunga","eg-shinpeda-another","eg-doshiyon-another","eg-yada-nega","eg-agaru-nega","eg-cj-bluswat-shou","eg-cj-robotack"] },
+  { id:"dx-random-box-04", title:"DX EMOLGEAR RANDOM BOX 04", category:"DX RANDOM BOX",
+    date:"2026-05-16", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 04/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 04/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 04/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 04/03.jpg"],
+    contains:["eg-kigu-another","eg-kanki-nega","eg-tsumanna","eg-maikka-another","eg-flat-nega","eg-doshiyon-nega","eg-cj-gavan-bushido","eg-cj-winspector-fire"] },
+  { id:"pd-drill-crane", title:"PLA DELUXE NEO COSMO GAVARION DRILL ＆ GAVARION CRANE", category:"PLA DELUXE NEO",
+    date:"2026-05-16", dateType:"release", price:1760,
+    img:"PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION DRILL ＆ GAVARION CRANE/01.jpg",
+    gallery:["PLA DELUXE NEO/PLA DELUXE NEO COSMO GAVARION DRILL ＆ GAVARION CRANE/01.jpg"],
+    contains:["un-silitainer-pd","un-deejobdan-pd"] },
+  { id:"taf-death-gavan", title:"TAF DEATH GAVAN", category:"TAF",
+    date:"2026-05-16", dateType:"release", price:4840,
+    img:"TAF/TAF DEATH GAVAN/01.jpg",
+    gallery:["TAF/TAF DEATH GAVAN/01.jpg"],
+    contains:[] },
+  { id:"pd-dornado", title:"PLA DELUXE NEO GAVARION DORNADO", category:"PLA DELUXE NEO",
+    date:"2026-05-30", dateType:"release", price:2750,
+    img:"PLA DELUXE NEO/PLA DELUXE NEO GAVARION DORNADO/01.jpg",
+    gallery:["PLA DELUXE NEO/PLA DELUXE NEO GAVARION DORNADO/01.jpg"],
+    contains:["un-respectron-pd"] },
+
+  /* =================== 2026-06 =================== */
+  { id:"dx-express", title:"DX EXPRESS GAVARION", category:"DX GAVARION",
+    date:"2026-06-06", dateType:"release", price:7480,
+    img:"DX GAVARION/DX EXPRESS GAVARION/01.jpg",
+    gallery:["DX GAVARION/DX EXPRESS GAVARION/01.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/02.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/03.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/04.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/05.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/06.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/07.jpg",
+             "DX GAVARION/DX EXPRESS GAVARION/08.jpg"],
+    contains:["gv-express","un-bigringer"] },
+  { id:"dx-random-box-05", title:"DX EMOLGEAR RANDOM BOX 05", category:"DX RANDOM BOX",
+    date:"2026-06-06", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 05/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 05/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 05/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 05/03.jpg"],
+    contains:["eg-yakkamin","eg-yutoricchi","eg-hatenazoda","eg-hatenazoda-another","eg-tsumanna-nega","eg-yutoricchi-nega","eg-cj-death-gavan","eg-cj-sharivan"] },
+  { id:"dx-random-box-06", title:"DX EMOLGEAR RANDOM BOX 06", category:"DX RANDOM BOX",
+    date:"2026-06-06", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 06/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 06/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 06/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 06/03.jpg"],
+    contains:["eg-kigu-nega","eg-happiku","eg-zaiaku","eg-moikka-another","eg-sukatto-nega","eg-kofunga-nega","eg-cj-gavan-luminous","eg-cj-shaider"] },
+  { id:"memorial-blade", title:"GAVARION BLADE MEMORIAL EDITION", category:"MEMORIAL EDITION",
+    date:"2026-06-21", dateType:"preorder", price:19800,
+    alsoIn:["ARMAS"],
+    exclusiva:"Premium Bandai",
+    reservas:"21 jun - 30 ago 2026",
+    img:"MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION/01.jpg",
+    gallery:["MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION/01.jpg",
+             "MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION/02.jpg",
+             "MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION/03.jpg",
+             "MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION/04.jpg",
+             "MEMORIAL EDITION/GAVARION BLADE MEMORIAL EDITION/05.jpg"],
+    contains:["gv-blade-memorial"] },
+
+  /* =================== 2026-07 =================== */
+  { id:"dx-random-box-07", title:"DX EMOLGEAR RANDOM BOX 07", category:"DX RANDOM BOX",
+    date:"2026-07-04", dateType:"release", price:550,
+    img:"DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 07/01.jpg",
+    gallery:["DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 07/01.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 07/02.jpg",
+             "DX RANDOM BOX/DX EMOLGEAR RANDOM BOX 07/03.jpg"],
+    contains:["eg-gekido-another","eg-yoriso","eg-kuiru","eg-flat-another","eg-hatenazoda-nega","eg-happiku-nega","eg-cj-gavan-raiya","eg-cj-exceedraft-draft-redder"] },
+  { id:"dx-crane-dark", title:"DX GAVARION CRANE (DARK VER.)", category:"DX GAVARION",
+    date:"2026-07-06", dateType:"preorder", price:3850,
+    exclusiva:"Premium Bandai",
+    reservas:"6 jul - 4 oct 2026",
+    img:"DX GAVARION/DX GAVARION CRANE (DARK VER.)/01.jpg",
+    gallery:["DX GAVARION/DX GAVARION CRANE (DARK VER.)/01.jpg",
+             "DX GAVARION/DX GAVARION CRANE (DARK VER.)/02.jpg",
+             "DX GAVARION/DX GAVARION CRANE (DARK VER.)/03.jpg",
+             "DX GAVARION/DX GAVARION CRANE (DARK VER.)/04.jpg",
+             "DX GAVARION/DX GAVARION CRANE (DARK VER.)/05.jpg",
+             "DX GAVARION/DX GAVARION CRANE (DARK VER.)/06.jpg",
+             "DX GAVARION/DX GAVARION CRANE (DARK VER.)/07.jpg"],
+    contains:["gv-crane-dark","un-deejobdan-dark"] },
+  { id:"sg-minipla-kit02", title:"MINIPLA GAVAN INFINITY KIT 02", category:"SG MINIPLA",
+    date:"2026-07-20", dateType:"release", price:3498,
+    img:"SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/01.jpg",
+    gallery:["SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/01.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/02.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/03.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/04.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/05.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/06.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/07.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/08.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/09.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02/10.jpg"],
+    contains:[] },
+  { id:"pd-express", title:"PLA DELUXE NEO EXPRESS GAVARION", category:"PLA DELUXE NEO",
+    date:"2026-07-25", dateType:"release", price:3080,
+    img:"PLA DELUXE NEO/PLA DELUXE NEO EXPRESS GAVARION/01.jpg",
+    gallery:["PLA DELUXE NEO/PLA DELUXE NEO EXPRESS GAVARION/01.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO EXPRESS GAVARION/02.jpg",
+             "PLA DELUXE NEO/PLA DELUXE NEO EXPRESS GAVARION/03.jpg"],
+    contains:["un-bigringer-pd"] },
+
+  /* =================== 2026-08 =================== */
+  { id:"sg-minipla-kit03", title:"MINIPLA GAVAN INFINITY KIT 03", category:"SG MINIPLA",
+    date:"2026-08-10", dateType:"release", price:3498,
+    img:"SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/01.jpg",
+    gallery:["SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/01.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/02.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/03.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/04.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/05.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/06.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/07.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/08.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT 03/09.jpg"],
+    contains:[] },
+  { id:"shf-infinity", title:"SHF GAVAN INFINITY", category:"SHF",
+    date:"2026-08-29", dateType:"release", price:8250,
+    img:"SHF/SHF GAVAN INFINITY/01.jpg",
+    gallery:["SHF/SHF GAVAN INFINITY/01.jpg",
+             "SHF/SHF GAVAN INFINITY/02.jpg",
+             "SHF/SHF GAVAN INFINITY/03.jpg",
+             "SHF/SHF GAVAN INFINITY/04.jpg",
+             "SHF/SHF GAVAN INFINITY/05.jpg",
+             "SHF/SHF GAVAN INFINITY/06.jpg",
+             "SHF/SHF GAVAN INFINITY/07.jpg",
+             "SHF/SHF GAVAN INFINITY/08.jpg",
+             "SHF/SHF GAVAN INFINITY/09.jpg"],
+    contains:[] },
+
+  /* =================== 2026-10 =================== */
+  { id:"shf-bushido", title:"SHF GAVAN BUSHIDO", category:"SHF",
+    date:"2026-10-01", dateType:"release", price:9900,
+    dateExact:false,
+    img:"SHF/SHF GAVAN BUSHIDO/01.jpg",
+    gallery:["SHF/SHF GAVAN BUSHIDO/01.jpg",
+             "SHF/SHF GAVAN BUSHIDO/02.jpg",
+             "SHF/SHF GAVAN BUSHIDO/03.jpg",
+             "SHF/SHF GAVAN BUSHIDO/04.jpg",
+             "SHF/SHF GAVAN BUSHIDO/05.jpg",
+             "SHF/SHF GAVAN BUSHIDO/06.jpg",
+             "SHF/SHF GAVAN BUSHIDO/07.jpg"],
+    contains:[] },
+
+  /* =================== 2026-11 =================== */
+  { id:"shf-luminous", title:"SHF GAVAN LUMINOUS", category:"SHF",
+    date:"2026-11-01", dateType:"release", price:9900,
+    dateExact:false,
+    img:"SHF/SHF GAVAN LUMINOUS/01.jpg",
+    gallery:["SHF/SHF GAVAN LUMINOUS/01.jpg",
+             "SHF/SHF GAVAN LUMINOUS/02.jpg",
+             "SHF/SHF GAVAN LUMINOUS/03.jpg",
+             "SHF/SHF GAVAN LUMINOUS/04.jpg",
+             "SHF/SHF GAVAN LUMINOUS/05.jpg",
+             "SHF/SHF GAVAN LUMINOUS/06.jpg",
+             "SHF/SHF GAVAN LUMINOUS/07.jpg"],
+    contains:[] },
+
+  /* =================== 2026-12 =================== */
+  { id:"sg-minipla-pb", title:"MINIPLA GAVAN INFINITY KIT PB ARC GAVARION", category:"SG MINIPLA",
+    date:"2026-12-01", dateType:"preorder", price:5390,
+    dateExact:false,
+    exclusiva:"Premium Bandai",
+    img:"SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/01.jpg",
+    gallery:["SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/01.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/02.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/03.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/04.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/05.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/06.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/07.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/08.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/09.jpg",
+             "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/10.jpg"],
+    contains:[] },
+];
+
+/* El mes del acordeon se deriva de la fecha. `date` es la unica fuente de
+   verdad temporal: guardar mes y fecha por separado los deja desincronizarse. */
+PRODUCTS.forEach(p => { p.month = p.date.slice(0, 7); });
+
+
+/* ===========================================================================
+   BLOQUE 4 · ESTADO PERSISTENTE
+   Se guarda solo lo minimo: estado por producto y preferencias de interfaz.
+   Las checklists NUNCA se guardan: se derivan de los productos en cada render.
+   Esa es la razon de que marcar un set actualice la lista de piezas sola y de
+   que nunca puedan desincronizarse.
+   =========================================================================== */
+const STORAGE_KEY = "gavan-infinity-catalog-v1";   /* propia de la serie: si dos
+   catalogos comparten dominio y clave, se pisan lo que tengas marcado. */
+
+let state = {
+  products: {},                                          // id -> pending|reserved|owned
+  ui: { openMonths: [], hideOwned:false, tab:"emolgear" }
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    state.ui = Object.assign(state.ui, saved.ui || {});
+
+    /* Descarta lo guardado bajo ids que ya no existen. Sin esto, renombrar un
+       producto deja su marca ahi para siempre, invisible y engordando. */
+    const vivos = new Set(PRODUCTS.map(p => p.id));
+    state.products = Object.fromEntries(
+      Object.entries(saved.products || {}).filter(([id]) => vivos.has(id))
+    );
+  }catch(e){
+    console.warn("No se pudo leer el estado guardado; empezamos limpio.", e);
+  }
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn("No se pudo guardar el estado.", e); }
+}
+
+const getProductState = id => state.products[id] || "pending";
+
+
+/* ===========================================================================
+   BLOQUE 5 · INDICES Y DERIVADOS
+   =========================================================================== */
+
+/* Una referencia puede venir como "eg-gekido" o "eg-gekido@special".
+   Se normaliza siempre a "id@variante" para poder comparar sin ambiguedad. */
+const normalizeRef = ref => ref.includes("@") ? ref : ref + "@std";
+function splitRef(ref){
+  const [id, variant] = normalizeRef(ref).split("@");
+  return { id, variant };
+}
+
+const PIEZA_BY_ID = PIEZAS_CATALOG.reduce((m, x) => (m[x.id] = x, m), {});
+
+/* Aviso temprano si un producto referencia una pieza que no existe: sin esto
+   la referencia se ignora en silencio y la checklist queda corta sin decirlo. */
+PRODUCTS.forEach(p => p.contains.forEach(ref => {
+  const { id } = splitRef(ref);
+  if(!PIEZA_BY_ID[id]) console.warn(`"${p.id}" referencia la pieza "${id}", que no existe en PIEZAS_CATALOG.`);
+}));
+
+/* Variantes de una pieza (si no declara ninguna, tiene una sola: "std"). */
+const variantsOf = x => (x.variants && x.variants.length)
+  ? x.variants : [{ id:"std", label:"Estandar" }];
+
+/* Productos que ya no hacen falta porque vienen dentro de otro que tienes.
+   Devuelve idCubierto -> [productos que lo cubren]. Derivado, nunca se guarda.
+   Recorre la cadena entera: asi cada set declara solo lo que absorbe
+   directamente y sacar uno nuevo es tocar un unico sitio. `vistos` corta los
+   ciclos por si alguna vez se declaran dos que se absorben mutuamente. */
+function coveredMap(){
+  const mapa = {};
+  const porId = id => PRODUCTS.find(q => q.id === id);
+
+  function marcar(origen, id, vistos){
+    if(vistos.has(id)) return;
+    vistos.add(id);
+    const lista = mapa[id] = mapa[id] || [];
+    if(!lista.includes(origen)) lista.push(origen);
+    const hijo = porId(id);
+    if(hijo) (hijo.reemplaza || []).forEach(sig => marcar(origen, sig, vistos));
+  }
+
+  PRODUCTS.forEach(p => {
+    if(getProductState(p.id) !== "owned") return;
+    (p.reemplaza || []).forEach(id => marcar(p, id, new Set([p.id])));
+  });
+  return mapa;
+}
+
+/* Un producto cuenta como resuelto si lo tienes O si viene en otro que tienes.
+   Es lo que quiere saber quien mira el catalogo: si le queda algo por comprar. */
+const isResolved = (p, cub) => getProductState(p.id) === "owned" || !!cub[p.id];
+
+/* Subcategorias en las que aparece un producto. Casi siempre una; los
+   productos cruzados declaran las demas en `alsoIn`. */
+const categoriesOf = p => [p.category].concat(p.alsoIn || []);
+
+/* Mapa "id@variante" -> productos que la incluyen. Sirve para saltar desde la
+   checklist al producto que trae la pieza. */
+const SOURCES = {};
+PRODUCTS.forEach(p => p.contains.forEach(ref => {
+  const key = normalizeRef(ref);
+  (SOURCES[key] = SOURCES[key] || []).push(p);
+}));
+
+/* Conjunto de variantes obtenidas, derivado de los productos marcados.
+   Un producto "Obtenido" marca TODAS las piezas que declara, incluidas las
+   cajas sorpresa: se asume caja completa. */
+function ownedVariantSet(){
+  const owned = new Set();
+  PRODUCTS.forEach(p => {
+    if(getProductState(p.id) === "owned")
+      p.contains.forEach(ref => owned.add(normalizeRef(ref)));
+  });
+  return owned;
+}
+
+/* Estado de una pieza: owned (todas sus variantes), partial o missing. */
+function piezaStatus(x, owned){
+  const vars = variantsOf(x);
+  const have = vars.filter(v => owned.has(x.id + "@" + v.id)).length;
+  return have === 0 ? "missing" : (have === vars.length ? "owned" : "partial");
+}
+
+/* Piezas de una coleccion, opcionalmente filtradas por linea. */
+const piezasDe = (col, line) => PIEZAS_CATALOG.filter(
+  x => x.collection === col && (!line || x.line === line));
+
+/* Progreso de una coleccion (entera o de una linea). Para el contador basta
+   con tener una variante de la pieza. */
+function progress(col, line, owned){
+  const items = piezasDe(col, line);
+  const got   = items.filter(x => piezaStatus(x, owned) !== "missing").length;
+  return { got, total: items.length, pct: items.length ? got / items.length * 100 : 0 };
+}
+
+/* Lineas en las que una coleccion tiene piezas, en el orden de LINES. */
+const lineasDe = col => Object.keys(LINES).filter(l => piezasDe(col, l).length);
+
+/* Progreso de una categoria con checklist de productos (mecanismo heredado de
+   Myth; hoy sin usar, ver PRODUCT_CHECKLISTS). */
+function catProgress(cat, cub){
+  const items = PRODUCTS.filter(p => categoriesOf(p).includes(cat));
+  const got   = items.filter(p => isResolved(p, cub)).length;
+  return { items, got, total: items.length, pct: items.length ? got / items.length * 100 : 0 };
+}
+
+
+/* ===========================================================================
+   BLOQUE 6 · UTILIDADES
+   =========================================================================== */
+
+/* Escapa texto antes de inyectarlo en HTML: los titulos vienen de datos. */
+const esc = str => String(str).replace(/[&<>"']/g,
+  c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+const formatPrice = v => (v === null || v === undefined)
+  ? null : CURRENCY.symbol + v.toLocaleString(CURRENCY.locale);
+
+function monthLabel(key){
+  if(MONTHS[key]) return MONTHS[key];
+  const [y, m] = key.split("-");
+  return MONTH_NAMES[Number(m) - 1] + " " + y;
+}
+
+/* "2026-09-05" -> "5 sep". El ano se sobreentiende por el acordeon. */
+function formatDay(date){
+  const [, m, d] = date.split("-");
+  return Number(d) + " " + MONTH_ABBR[Number(m) - 1];
+}
+
+function today(){ const t = new Date(); t.setHours(0,0,0,0); return t; }
+function parseDate(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+const daysUntil = s => Math.round((parseDate(s) - today()) / 86400000);
+
+const sortedMonthKeys = () => [...new Set(PRODUCTS.map(p => p.month))].sort();
+
+/* Proxima wave = el primer mes que aun tiene algun lanzamiento por venir.
+   Los productos con `dateExact:false` no cuentan: su dia es un marcador para
+   colocarlos en el mes, no una fecha, y no puede mandar en la cuenta atras. */
+function nextWaveKey(){
+  return PRODUCTS.filter(p => p.dateExact !== false && daysUntil(p.date) >= 0)
+                 .map(p => p.month).sort()[0] || null;
+}
+
+/* Un producto cuyo dia no se ha anunciado. */
+const sinDia = p => p.dateExact === false;
+
+/* Dias de salida confirmados del mes. Los `dateExact:false` se excluyen:
+   anunciar "2 tandas: dias 1 y 5" cuando el 1 nos lo hemos inventado seria
+   peor que no decir nada. */
+const dropDates = key =>
+  [...new Set(PRODUCTS.filter(p => p.month === key && !sinDia(p)).map(p => p.date))].sort();
+
+/* Cuantos productos del mes estan pendientes de que Bandai anuncie el dia. */
+const sinDiaEnMes = key => PRODUCTS.filter(p => p.month === key && sinDia(p)).length;
+
+
+/* ===========================================================================
+   BLOQUE 7 · RENDER — CATALOGO
+   =========================================================================== */
+const catalogEl = document.getElementById("catalog");
+
+function renderCatalog(){
+  const nextKey = nextWaveKey();
+  catalogEl.innerHTML = sortedMonthKeys().map(k => monthHTML(k, k === nextKey)).join("");
+  bindCatalogEvents();
+}
+
+function monthHTML(key, isNext){
+  const products = PRODUCTS.filter(p => p.month === key);
+  const cub      = coveredMap();
+  const ownedN   = products.filter(p => isResolved(p, cub)).length;
+  const isOpen   = state.ui.openMonths.includes(key);
+  const complete = ownedN === products.length && products.length > 0;
+
+  const drops    = dropDates(key);
+  const dropsTxt = drops.map(d => Number(d.split("-")[2])).join(" · ");
+  const pendN    = sinDiaEnMes(key);
+  /* Un mes solo se da por pasado si todo lo que tiene fecha ya salio y no
+     queda nada pendiente de anunciar. */
+  const past     = drops.length > 0 && daysUntil(drops[drops.length - 1]) < 0 && !pendN;
+
+  let rotulo;
+  if(!drops.length)        rotulo = "Dia por anunciar";
+  else if(drops.length > 1) rotulo = drops.length + " tandas: dias " + dropsTxt;
+  else                      rotulo = "Dia " + dropsTxt;
+  if(drops.length && pendN) rotulo += " · " + pendN + " sin fecha";
+
+  /* Cuenta atras solo en la proxima wave: es el dato que se viene a buscar.
+     Ojo con el vocabulario, que aqui significan cosas distintas: una WAVE es el
+     ciclo de lanzamientos de un mes, y las TANDAS son los dias concretos de
+     salida dentro de ese mes. Septiembre es una wave con dos tandas. */
+  let countdown = "";
+  if(isNext){
+    const next = drops.find(d => daysUntil(d) >= 0);
+    if(next !== undefined){
+      const n   = daysUntil(next);
+      const txt = n === 0 ? "Sale hoy" : n === 1 ? "Manana" : "En " + n + " dias";
+      countdown = `<span class="chip chip--next">Proxima wave · ${esc(txt)}</span>`;
+    }
+  }
+
+  const body = CATEGORY_ORDER.map(cat => {
+    const items = products.filter(p => categoriesOf(p).includes(cat));
+    return items.length ? subcatHTML(cat, items) : "";
+  }).join("");
+
+  return `
+  <section class="month${isNext ? " month--next" : ""}${past ? " month--past" : ""}"
+           data-month="${esc(key)}" data-open="${isOpen}">
+    <button class="month__head" aria-expanded="${isOpen}" aria-controls="body-${esc(key)}">
+      <svg class="month__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+      <span class="month__title">${esc(monthLabel(key))}</span>
+      <span class="month__drops" title="Fechas de salida de este mes">${esc(rotulo)}</span>
+      <span class="month__meta">
+        ${countdown}
+        ${complete ? '<span class="chip chip--done">Completo</span>' : ""}
+        <span class="chip chip--count">${ownedN}/${products.length} productos</span>
+      </span>
+    </button>
+    <div class="month__body" id="body-${esc(key)}">
+      <div class="month__inner">${body}</div>
+    </div>
+  </section>`;
+}
+
+function subcatHTML(category, items){
+  /* Dentro de una subcategoria mandan las fechas: primero lo que sale antes. */
+  /* Mandan las fechas: primero lo que sale antes. Lo que aun no tiene dia
+     anunciado se va al final, que es donde estorba menos. */
+  const sorted = [...items].sort((a,b) =>
+    (sinDia(a) - sinDia(b)) || a.date.localeCompare(b.date));
+  return `
+  <section class="subcat">
+    <header class="subcat__head">
+      <span class="subcat__name">${esc(category)}</span>
+      <span class="subcat__rule"></span>
+      <span class="subcat__n">${items.length}</span>
+    </header>
+    <div class="grid">${sorted.map(p => cardHTML(p, category)).join("")}</div>
+  </section>`;
+}
+
+/* `inCategory` es la subcategoria donde se dibuja esta copia. Un producto
+   cruzado se dibuja mas de una vez: todas comparten estado via data-pid, pero
+   cada una necesita su propio id de DOM. */
+function cardHTML(p, inCategory){
+  const st       = getProductState(p.id);
+  const owned    = ownedVariantSet();
+  const isRandom = RANDOM_BOX_CATEGORIES.includes(p.category);
+  const linea    = CATEGORY_BADGE[p.category] || "";
+  const isPromo  = p.category === "EMOLGEAR PROMOCIONALES";
+  const price    = formatPrice(p.price);
+  const otras    = categoriesOf(p).filter(c => c !== inCategory);
+  const cubrenlo = coveredMap()[p.id] || [];
+  const cubierto = cubrenlo.length && st !== "owned";
+  const domId    = "card-" + p.id + "--" + inCategory.replace(/\s+/g, "-").toLowerCase();
+
+  const badges = [
+    linea ? `<span class="badge badge--${esc(linea.toLowerCase().replace(/\s+/g, ""))}">${esc(linea)}</span>` : "",
+    p.exclusiva ? `<span class="badge badge--pb">${esc(p.exclusiva)}</span>` : "",
+    isRandom ? '<span class="badge badge--random">Random</span>' : "",
+    isPromo  ? '<span class="badge badge--promo">Premio</span>' : "",
+    otras.length ? `<span class="badge badge--cross" title="Tambien listado en ${esc(otras.join(", "))}">+ ${esc(otras.join(" / "))}</span>` : ""
+  ].join("");
+
+  const stateBtns = Object.entries(STATES).map(([k, label]) => `
+    <button class="state-btn" data-state="${k}" data-product="${esc(p.id)}"
+            aria-pressed="${st === k}">${esc(label)}</button>`).join("");
+
+  /* Portada SIN loading="lazy" a proposito. Las tarjetas viven dentro del
+     acordeon, que arranca con max-height:0; el navegador las da por fuera de
+     pantalla y con lazy no las pide hasta que hay scroll, asi que al abrir un
+     mes se veria "Imagen pendiente" hasta mover el cursor.
+     `onload` retira el placeholder; `onerror` lo deja a la vista. */
+  const media = p.img
+    ? `<img class="card__img" src="${esc(p.img)}" alt="${esc(p.title)}" decoding="async"
+            onload="this.closest('.card__media').classList.add('is-loaded')"
+            onerror="this.style.display='none'">`
+    : "";
+
+  return `
+  <article class="card" data-state="${st}" data-pid="${esc(p.id)}" id="${esc(domId)}"
+           ${cubierto ? 'data-covered="true"' : ""}>
+    <div class="card__media">
+      <div class="card__ph">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+        </svg>
+        Imagen pendiente
+      </div>
+      ${media}
+      <div class="card__badges">${badges}</div>
+      <div class="card__tick" aria-hidden="true">&#10003;</div>
+    </div>
+
+    <div class="card__body">
+      <h3 class="card__title">${esc(p.title)}</h3>
+      ${cubierto ? `<p class="card__covered">Ya lo tienes: viene en ${
+          cubrenlo.map(o => esc(o.title)).join(" y ")}</p>` : ""}
+
+      ${contentsHTML(p, owned)}
+
+      <div class="card__row">
+        ${price
+          ? `<span class="card__price"${p.priceLabel ? ` title="${esc(p.priceLabel)}"` : ""}>${esc(price)}</span>`
+          : `<span class="card__price card__price--tbd">${esc(p.priceLabel || "Precio por confirmar")}</span>`}
+        <span class="card__date${!sinDia(p) && daysUntil(p.date) < 0 ? " card__date--past" : ""}"
+              ${sinDia(p) ? 'title="Bandai ha anunciado el mes pero todavia no el dia"' : ""}>
+          ${sinDia(p) ? "N/D" : esc(formatDay(p.date))}
+        </span>
+      </div>
+      ${p.reservas ? `<div class="card__resv" title="Ventana de reservas">Reservas: ${esc(p.reservas)}</div>` : ""}
+
+      <div class="states" role="group" aria-label="Estado de ${esc(p.title)}">${stateBtns}</div>
+    </div>
+  </article>`;
+}
+
+/* ---------------------------------------------------------------------------
+   Desplegable con las piezas de un producto. Lo usa cualquiera que traiga
+   alguna, no solo las cajas sorpresa.
+
+   La diferencia se nota en el texto y es real: en una caja sorpresa las piezas
+   son POSIBLES —te toca una— y en un set vienen GARANTIZADAS. Llamarlas igual
+   daria a entender que un set es una loteria.
+   --------------------------------------------------------------------------- */
+function contentsHTML(p, owned){
+  if(!p.contains.length) return "";
+  const esSorpresa = RANDOM_BOX_CATEGORIES.includes(p.category);
+  const n = p.contains.length;
+
+  const rows = p.contains.map(ref => {
+    const { id, variant } = splitRef(ref);
+    const x = PIEZA_BY_ID[id];
+    if(!x) return "";                                  // referencia huerfana
+    const isOwned = owned.has(normalizeRef(ref));
+    const vLabel  = variantsOf(x).length > 1
+      ? " · " + (variantsOf(x).find(v => v.id === variant) || {}).label : "";
+    return `
+      <li class="contents__item${isOwned ? " contents__item--owned" : ""}">
+        <span class="contents__thumb" aria-hidden="true">&#9679;</span>
+        <span class="contents__name">${esc(x.name + vLabel)}</span>
+        <span class="contents__dot" aria-hidden="true"></span>
+      </li>`;
+  }).join("");
+
+  const titulo = esSorpresa ? "Ver posibles contenidos"
+                            : (n === 1 ? "Pieza incluida" : "Piezas incluidas");
+  const nota = esSorpresa
+    ? `${n} piezas posibles. Marcar la caja como Obtenida las cuenta todas en la checklist.`
+    : `Marcar como Obtenido cuenta ${n === 1 ? "esta pieza" : "estas " + n + " piezas"} en la checklist.`;
+
+  return `
+  <details class="contents${esSorpresa ? "" : " contents--fijo"}">
+    <summary class="contents__toggle">
+      ${esc(titulo)}
+      <span class="contents__n">${n}</span>
+      <svg class="contents__arrow" width="13" height="13" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </summary>
+    <ul class="contents__list">${rows}</ul>
+    <p class="contents__note">${nota}</p>
+  </details>`;
+}
+
+
+/* ===========================================================================
+   BLOQUE 8 · RENDER — CHECKLISTS (panel lateral)
+   ---------------------------------------------------------------------------
+   Una pestana por coleccion, generadas recorriendo COLECCIONES. Myth tenia una
+   rama especial para el gimmick y otra para las categorias; aqui las tres
+   colecciones son piezas repartidas y usan el mismo camino.
+   =========================================================================== */
+const panelBody  = document.getElementById("panelBody");
+const panelTabs  = document.getElementById("panelTabs");
+const panelHint  = document.getElementById("panelHint");
+const panelTitle = document.getElementById("panelTitle");
+const miniStats  = document.getElementById("miniStats");
+
+/* Pestanas visibles: colecciones con piezas + categorias con checklist propia. */
+function tabsDisponibles(){
+  const tabs = Object.entries(COLECCIONES)
+    .filter(([id]) => piezasDe(id).length)
+    .map(([id, c]) => ({ id, label:c.label, slug:c.slug, hint:c.hint, esColeccion:true }));
+  PRODUCT_CHECKLISTS.forEach(({ cat, label, slug, hint }) => {
+    if(catProgress(cat, {}).total) tabs.push({ id:cat, label, slug, hint, esColeccion:false });
+  });
+  return tabs;
+}
+
+function renderChecklist(){
+  const owned = ownedVariantSet();
+  const cub   = coveredMap();
+  const tabs  = tabsDisponibles();
+  const activa = tabs.find(t => t.id === state.ui.tab) || tabs[0];
+  if(!activa) return;
+
+  /* --- Mini barras de la cabecera ---
+     La coleccion principal se parte por linea y se lleva los colores fuertes.
+     Las secundarias van con una sola barra en tono suave: con demasiadas
+     gritando igual se pierde cual importa. */
+  miniStats.innerHTML = Object.entries(COLECCIONES).map(([col, c]) => {
+    if(!piezasDe(col).length) return "";
+    if(c.principal){
+      return lineasDe(col).map(line => {
+        const pr = progress(col, line, owned);
+        return miniStatHTML(`${c.label} ${line}`, pr, line.toLowerCase());
+      }).join("");
+    }
+    return miniStatHTML(c.label, progress(col, null, owned), c.slug);
+  }).join("") + PRODUCT_CHECKLISTS.map(({ cat, label, slug }) => {
+    const pr = catProgress(cat, cub);
+    return pr.total ? miniStatHTML(label, pr, slug) : "";
+  }).join("");
+
+  /* --- Pestanas --- */
+  panelTabs.innerHTML = tabs.map(t => {
+    const pr = t.esColeccion ? progress(t.id, null, owned) : catProgress(t.id, cub);
+    return `
+      <button class="panel__tab panel__tab--${esc(t.slug)}" role="tab"
+              aria-selected="${t.id === activa.id}" data-tab="${esc(t.id)}">
+        ${esc(t.label)}
+        <span class="panel__tab-n">${pr.got}/${pr.total}</span>
+      </button>`;
+  }).join("");
+
+  panelHint.innerHTML  = activa.hint;
+  panelTitle.textContent = "Checklist " + activa.label;
+
+  panelBody.innerHTML = activa.esColeccion
+    ? coleccionHTML(activa.id, owned)
+    : categoriaHTML(activa, cub);
+
+  bindChecklistEvents();
+}
+
+function miniStatHTML(label, pr, slug){
+  return `
+    <div class="mini-stat mini-stat--${esc(slug)}">
+      <div class="mini-stat__top">
+        <span class="mini-stat__label">${esc(label)}</span>
+        <span class="mini-stat__count">${pr.got}/${pr.total}</span>
+      </div>
+      <div class="mini-stat__bar"><div class="mini-stat__fill" style="width:${pr.pct}%"></div></div>
+    </div>`;
+}
+
+/* Una coleccion: se agrupa por linea y dentro por familia. */
+function coleccionHTML(col, owned){
+  return lineasDe(col).map(line => {
+    const pr = progress(col, line, owned);
+
+    const groups = Object.entries(FAMILIAS).map(([type, typeLabel]) => {
+      const all = piezasDe(col, line).filter(x => x.type === type);
+      if(!all.length) return "";
+
+      const visible = state.ui.hideOwned
+        ? all.filter(x => piezaStatus(x, owned) !== "owned") : all;
+      if(!visible.length) return "";
+
+      const gotN = all.filter(x => piezaStatus(x, owned) !== "missing").length;
+      return `
+        <div class="group">
+          <div class="group__head">
+            <span>${esc(typeLabel)}</span>
+            <span class="group__n">${gotN}/${all.length}</span>
+          </div>
+          ${visible.map(x => piezaItemHTML(x, owned)).join("")}
+        </div>`;
+    }).join("");
+
+    return `
+      <section class="line line--${line.toLowerCase()}">
+        <div class="line__head">
+          <span class="line__name">${esc(LINES[line])}</span>
+          <span class="line__count">${pr.got}/${pr.total}</span>
+        </div>
+        <div class="line__bar"><div class="line__fill" style="width:${pr.pct}%"></div></div>
+        ${groups || '<p class="panel__empty">Todo conseguido en esta linea.</p>'}
+      </section>`;
+  }).join("");
+}
+
+/* Checklist de producto: cada producto de la categoria es una pieza. */
+function categoriaHTML(tab, cub){
+  const pr = catProgress(tab.id, cub);
+  const visible = state.ui.hideOwned ? pr.items.filter(p => !isResolved(p, cub)) : pr.items;
+  const filas = [...visible]
+    .sort((a,b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title))
+    .map(p => productoItemHTML(p, cub)).join("");
+  return `
+    <section class="line line--${esc(tab.slug)}">
+      <div class="line__head">
+        <span class="line__name">${esc(tab.label.toUpperCase())}</span>
+        <span class="line__count">${pr.got}/${pr.total}</span>
+      </div>
+      <div class="line__bar"><div class="line__fill" style="width:${pr.pct}%"></div></div>
+      ${filas || '<p class="panel__empty">Todo conseguido en esta categoria.</p>'}
+    </section>`;
+}
+
+function piezaItemHTML(x, owned){
+  const status = piezaStatus(x, owned);
+  const vars   = variantsOf(x);
+
+  /* Las sub-marcas solo salen si la pieza tiene mas de una version; cada una
+     enlaza al producto que la trae, para saber que version falta y de donde. */
+  const chips = vars.length > 1
+    ? `<span class="item__vars">${vars.map(v => {
+         const has   = owned.has(x.id + "@" + v.id);
+         const donde = (SOURCES[x.id + "@" + v.id] || [])[0];
+         return `<span class="var-chip${has ? " var-chip--owned" : ""}"
+                  ${donde ? `data-goto="${esc(donde.id)}" role="link" tabindex="0"
+                  title="Viene en ${esc(donde.title)}"` : ""}>${esc(v.label)}</span>`;
+       }).join("")}</span>`
+    : "";
+
+  const source = (SOURCES[x.id + "@" + vars[0].id] || [])[0];
+  const meta = x.meaning ? `<span class="item__meta">${esc(x.meaning)}</span>` : "";
+
+  return `
+    <div class="item item--${status}" id="pieza-${esc(x.id)}"
+         data-goto="${source ? esc(source.id) : ""}" role="button" tabindex="0">
+      <span class="item__dot" aria-hidden="true"></span>
+      <span class="item__main">
+        <span class="item__name">${esc(x.name)}</span>
+        ${meta}${chips}
+      </span>
+    </div>`;
+}
+
+/* Misma estructura que una pieza para que el panel se lea igual.
+   Cubierto cuenta como conseguido: la pieza esta en tus manos aunque no
+   compraras esa caja. El matiz de por donde llego va en la etiqueta. */
+function productoItemHTML(p, cub){
+  const tengo    = getProductState(p.id) === "owned";
+  const cubierto = !tengo && !!cub[p.id];
+  const estado   = (tengo || cubierto) ? "owned" : "missing";
+  const via      = cubierto
+    ? `<span class="item__vars"><span class="var-chip var-chip--owned">Viene en ${esc(cub[p.id][0].title)}</span></span>`
+    : "";
+  return `
+    <div class="item item--${estado}" data-goto="${esc(p.id)}" role="button" tabindex="0">
+      <span class="item__dot" aria-hidden="true"></span>
+      <span class="item__main">
+        <span class="item__name">${esc(p.title)}</span>
+        ${via}
+      </span>
+    </div>`;
+}
+
+
+/* ===========================================================================
+   BLOQUE 9 · EVENTOS
+   =========================================================================== */
+function bindCatalogEvents(){
+
+  /* Abrir y cerrar mes */
+  catalogEl.querySelectorAll(".month__head").forEach(head => {
+    head.addEventListener("click", () => {
+      const section = head.closest(".month");
+      const key  = section.dataset.month;
+      const open = section.dataset.open !== "true";
+      section.dataset.open = open;
+      head.setAttribute("aria-expanded", open);
+      state.ui.openMonths = open
+        ? [...new Set([...state.ui.openMonths, key])]
+        : state.ui.openMonths.filter(k => k !== key);
+      saveState();
+    });
+  });
+
+  /* Clic en la portada -> visor. Las fotos pesadas se piden solo al abrirlo,
+     asi que la tarjeta cuesta lo que pesa su portada y nada mas. Con `lazy` a
+     secas el navegador tiraria de las cercanas y el ahorro se evaporaria. */
+  catalogEl.querySelectorAll(".card__media").forEach(media => {
+    const card  = media.closest(".card");
+    const prod  = PRODUCTS.find(p => p.id === card.dataset.pid);
+    const fotos = (prod && prod.gallery) || [];
+    if(!fotos.length) return;
+    media.style.cursor = "zoom-in";
+    media.title = fotos.length > 1
+      ? "Ver las " + fotos.length + " fotos" : "Ver la imagen a tamano completo";
+    media.addEventListener("click", () =>
+      openViewer(fotos, 0, card.querySelector(".card__title").textContent));
+  });
+
+  /* Cambiar estado */
+  catalogEl.querySelectorAll(".state-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.product;
+      /* Volver a pulsar el estado activo lo devuelve a "pending". */
+      state.products[id] = (getProductState(id) === btn.dataset.state)
+        ? "pending" : btn.dataset.state;
+      saveState();
+      updateCardUI(id);
+      refreshCoverage();
+      renderChecklist();
+      updateMonthCounters();
+    });
+  });
+}
+
+/* Refresca solo la tarjeta tocada: no re-dibuja el catalogo entero, asi no se
+   cierran los <details> abiertos ni se pierde el scroll. */
+function updateCardUI(id){
+  const st    = getProductState(id);
+  const prod  = PRODUCTS.find(p => p.id === id);
+  const owned = ownedVariantSet();
+
+  /* querySelectorAll, no getElementById: un producto cruzado tiene varias
+     tarjetas en pantalla y todas deben reflejar el mismo estado. */
+  document.querySelectorAll(`[data-pid="${id}"]`).forEach(card => {
+    card.dataset.state = st;
+    card.querySelectorAll(".state-btn").forEach(b =>
+      b.setAttribute("aria-pressed", b.dataset.state === st));
+    if(prod){
+      card.querySelectorAll(".contents__item").forEach((li, i) => {
+        const ref = prod.contains[i];
+        li.classList.toggle("contents__item--owned", ref && owned.has(normalizeRef(ref)));
+      });
+    }
+  });
+}
+
+/* Marcar un set afecta a OTRAS tarjetas: las que quedan cubiertas. Se
+   actualizan en el sitio para no perder desplegables abiertos ni el scroll. */
+function refreshCoverage(){
+  const cub = coveredMap();
+  PRODUCTS.forEach(p => {
+    const cubrenlo = cub[p.id] || [];
+    const activo   = cubrenlo.length && getProductState(p.id) !== "owned";
+    document.querySelectorAll(`[data-pid="${p.id}"]`).forEach(card => {
+      if(activo) card.dataset.covered = "true"; else delete card.dataset.covered;
+      let aviso = card.querySelector(".card__covered");
+      if(activo){
+        if(!aviso){
+          aviso = document.createElement("p");
+          aviso.className = "card__covered";
+          card.querySelector(".card__title").after(aviso);
+        }
+        aviso.textContent = "Ya lo tienes: viene en " + cubrenlo.map(o => o.title).join(" y ");
+      }else if(aviso){
+        aviso.remove();
+      }
+    });
+  });
+}
+
+function updateMonthCounters(){
+  const cub = coveredMap();
+  sortedMonthKeys().forEach(key => {
+    const section = catalogEl.querySelector(`.month[data-month="${key}"]`);
+    if(!section) return;
+    const items = PRODUCTS.filter(p => p.month === key);
+    const got   = items.filter(p => isResolved(p, cub)).length;
+
+    const chip = section.querySelector(".chip--count");
+    if(chip) chip.textContent = `${got}/${items.length} productos`;
+
+    const meta = section.querySelector(".month__meta");
+    const done = meta.querySelector(".chip--done");
+    if(got === items.length && items.length > 0){
+      if(!done){
+        const c = document.createElement("span");
+        c.className = "chip chip--done";
+        c.textContent = "Completo";
+        meta.insertBefore(c, chip);
+      }
+    }else if(done){
+      done.remove();
+    }
+  });
+}
+
+function bindChecklistEvents(){
+  panelTabs.querySelectorAll(".panel__tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.ui.tab = btn.dataset.tab;
+      saveState();
+      renderChecklist();
+      panelBody.scrollTop = 0;              // cada checklist empieza por arriba
+    });
+  });
+
+  panelBody.querySelectorAll(".item").forEach(item => {
+    const ir = e => {
+      const chip = e.target.closest(".var-chip[data-goto]");
+      const pid  = chip ? chip.dataset.goto : item.dataset.goto;
+      if(pid){ e.preventDefault(); goToProduct(pid); }
+    };
+    item.addEventListener("click", ir);
+    item.addEventListener("keydown", e => {
+      if(e.key === "Enter" || e.key === " ") ir(e);
+    });
+  });
+}
+
+/* Abre el mes que toque, cierra el panel y resalta la tarjeta. */
+function goToProduct(productId){
+  const prod = PRODUCTS.find(p => p.id === productId);
+  if(!prod) return;
+
+  if(!state.ui.openMonths.includes(prod.month)){
+    state.ui.openMonths.push(prod.month);
+    saveState();
+    const section = catalogEl.querySelector(`.month[data-month="${prod.month}"]`);
+    if(section){
+      section.dataset.open = "true";
+      section.querySelector(".month__head").setAttribute("aria-expanded", "true");
+    }
+  }
+  togglePanel(false);
+
+  /* Pequeno retardo: deja que el acordeon termine de expandirse. */
+  setTimeout(() => {
+    const card = document.querySelector(`[data-pid="${productId}"]`);
+    if(!card) return;
+    card.scrollIntoView({ behavior:"smooth", block:"center" });
+    card.classList.remove("card--flash");
+    void card.offsetWidth;                  // reinicia la animacion
+    card.classList.add("card--flash");
+  }, 340);
+}
+
+/* --- Visor de galeria --- */
+const viewerEl = document.getElementById("viewer");
+let viewerFotos = [], viewerIdx = 0;
+
+function openViewer(fotos, idx, titulo){
+  if(!fotos.length) return;
+  viewerFotos = fotos; viewerIdx = idx;
+  viewerEl.querySelector(".viewer__title").textContent = titulo;
+  showViewerImage();
+  viewerEl.dataset.open = "true";
+  document.body.style.overflow = "hidden";
+}
+function showViewerImage(){
+  const ruta = viewerFotos[viewerIdx];
+  const nombre = ruta.split("/").pop().replace(/\.[^.]+$/, "");
+  viewerEl.querySelector(".viewer__img").src = ruta;
+  viewerEl.querySelector(".viewer__count").textContent =
+    `${nombre} · ${viewerIdx + 1}/${viewerFotos.length}`;
+}
+const moveViewer = paso => {
+  viewerIdx = (viewerIdx + paso + viewerFotos.length) % viewerFotos.length;
+  showViewerImage();
+};
+function closeViewer(){
+  viewerEl.dataset.open = "false";
+  viewerEl.querySelector(".viewer__img").src = "";     // libera memoria
+  document.body.style.overflow = "";
+}
+viewerEl.querySelector(".viewer__close").addEventListener("click", closeViewer);
+viewerEl.querySelector(".viewer__prev").addEventListener("click", () => moveViewer(-1));
+viewerEl.querySelector(".viewer__next").addEventListener("click", () => moveViewer(1));
+viewerEl.addEventListener("click", e => { if(e.target === viewerEl) closeViewer(); });
+document.addEventListener("keydown", e => {
+  if(viewerEl.dataset.open !== "true") return;
+  if(e.key === "Escape")     closeViewer();
+  if(e.key === "ArrowLeft")  moveViewer(-1);
+  if(e.key === "ArrowRight") moveViewer(1);
+});
+
+/* --- Panel lateral --- */
+const panelEl    = document.getElementById("panel");
+const backdropEl = document.getElementById("backdrop");
+function togglePanel(open){
+  panelEl.dataset.open = open;
+  backdropEl.dataset.open = open;
+  document.body.style.overflow = open ? "hidden" : "";
+}
+document.getElementById("openPanel").addEventListener("click", () => togglePanel(true));
+document.getElementById("closePanel").addEventListener("click", () => togglePanel(false));
+backdropEl.addEventListener("click", () => togglePanel(false));
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && panelEl.dataset.open === "true") togglePanel(false);
+});
+
+/* --- Filtro "ocultar los que ya tengo" --- */
+const hideOwnedEl = document.getElementById("hideOwned");
+hideOwnedEl.addEventListener("change", () => {
+  state.ui.hideOwned = hideOwnedEl.checked;
+  saveState();
+  renderChecklist();
+});
+
+
+/* ===========================================================================
+   BLOQUE 10 · ARRANQUE
+   =========================================================================== */
+function init(){
+  loadState();
+
+  /* Primera visita: se deja abierta la proxima tanda, para que se vea algo. */
+  if(!state.ui.openMonths.length){
+    const next = nextWaveKey() || sortedMonthKeys()[0];
+    if(next) state.ui.openMonths = [next];
+  }
+  hideOwnedEl.checked = !!state.ui.hideOwned;
+
+  renderCatalog();
+  renderChecklist();
+}
+
+init();
+</script>
+</body>
+</html>
