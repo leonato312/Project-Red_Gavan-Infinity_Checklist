@@ -129,6 +129,10 @@ CARPETA = {
  'shf-luminous':           'SHF/SHF GAVAN LUMINOUS',
 
  'sg-minipla-pb':          'SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION',
+
+ 'dx-laser-dark':          'DX GAVARION/DX GAVARION LASER (DARK VER.)',
+
+ 'blade-eternity':         'ARMAS/GAVARION BLADE (ETERNITY VER.)',
 }
 
 # id -> archivo suelto. Ninguno de momento: todos los productos del catalogo

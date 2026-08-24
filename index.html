@@ -646,7 +646,9 @@ const MONTHS = {
   "2026-08": "Agosto 2026",
   "2026-10": "Octubre 2026",
   "2026-11": "Noviembre 2026",
-  "2026-12": "Diciembre 2026"
+  "2026-12": "Diciembre 2026",
+  "2027-03": "Marzo 2027",
+  "2027-06": "Junio 2027"
 };
 
 const MONTH_NAMES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
@@ -833,6 +835,7 @@ const PIEZAS_CATALOG = [
   { id:"eg-cj-exceedraft-draft-redder",  name:"Emolgear Superdimensional Exceedraft Draft Redder",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
 
   /* ============= EMOLGEAR / LINEA DX / Special ver. ================ */
+  { id:"eg-yukaider",                  name:"Yukaider Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-gekido-special",            name:"Gekido Emolgear (Special ver.)",           collection:"emolgear", type:"emolgear-special",     line:"DX" },
 
   /* ============ GAVARION (secundaria) / armas y unidades =========== */
@@ -847,7 +850,9 @@ const PIEZAS_CATALOG = [
   { id:"gv-saber-dark",                name:"Gavarion Saber (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-drill-dark",                name:"Gavarion Drill (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-crane-dark",                name:"Gavarion Crane (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
+  { id:"gv-laser-dark",                name:"Gavarion Laser (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-blade",                     name:"Gavarion Blade",                           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
+  { id:"gv-blade-eternity",            name:"Gavarion Blade (Eternity ver.)",           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
   { id:"gv-blade-memorial",            name:"Gavarion Blade Memorial Edition",          collection:"gavarion", type:"gavarion-blade",       line:"MEMORIAL" },
 
   { id:"un-jimangader",                name:"Jimangader GC-R",                          collection:"gavarion", type:"unidad",               line:"DX" },
@@ -861,6 +866,7 @@ const PIEZAS_CATALOG = [
   { id:"un-silitainer-dark",           name:"Silitainer WK-2 (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
   { id:"un-onnikir-dark",              name:"Onnikir 10Q (Dark ver.)",                  collection:"gavarion", type:"unidad",               line:"DX" },
   { id:"un-deejobdan-dark",            name:"Deejobdan and C (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
+  { id:"un-itoosha-dark",              name:"Ito-Osha GI (Dark ver.)",                  collection:"gavarion", type:"unidad",               line:"DX" },
   { id:"un-jimangader-pd",             name:"Jimangader GC-R",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
   { id:"un-onnikir-pd",                name:"Onnikir 10Q",                              collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
   { id:"un-itoosha-pd",                name:"Ito-Osha GI",                              collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
@@ -1485,8 +1491,10 @@ const PRODUCTS = [
              "DX RANDOM BOX/DX RANDOM BOX 07/02.jpg",
              "DX RANDOM BOX/DX RANDOM BOX 07/03.jpg"],
     contains:["eg-gekido-another","eg-yoriso","eg-kuiru","eg-flat-another","eg-hatenazoda-nega","eg-happiku-nega","eg-cj-gavan-raiya","eg-cj-exceedraft-draft-redder"] },
+
+  /* =================== 2027-03 =================== */
   { id:"dx-crane-dark", title:"DX GAVARION CRANE (DARK VER.)", category:"DX GAVARION",
-    date:"2026-07-06", dateType:"preorder", price:3850,
+    date:"2027-03-31", dateType:"preorder", price:3850,
     exclusiva:"Premium Bandai",
     reservas:"6 jul - 4 oct 2026",
     img:"DX GAVARION/DX GAVARION CRANE (DARK VER.)/PACKAGE.jpg",
@@ -1498,6 +1506,8 @@ const PRODUCTS = [
              "DX GAVARION/DX GAVARION CRANE (DARK VER.)/05.jpg",
              "DX GAVARION/DX GAVARION CRANE (DARK VER.)/06.jpg"],
     contains:["gv-crane-dark","un-deejobdan-dark"] },
+
+  /* =================== 2026-07 =================== */
   { id:"promo-tv-magazine", title:"TV MAGAZINE 2026-07 KIGU EMOLGEAR SPECIAL VER", category:"EMOLGEAR PROMOCIONALES",
     date:"2026-07-01", dateType:"release", price:null,
     dateExact:false,
@@ -1602,6 +1612,38 @@ const PRODUCTS = [
              "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/09.jpg",
              "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/10.jpg"],
     contains:[] },
+
+  /* =================== 2026-11 =================== */
+  { id:"dx-laser-dark", title:"DX GAVARION LASER (DARK VER.)", category:"DX GAVARION",
+    date:"2026-11-30", dateType:"preorder", price:3850,
+    exclusiva:"Premium Bandai",
+    img:"DX GAVARION/DX GAVARION LASER (DARK VER.)/PACKAGE.jpg",
+    gallery:["DX GAVARION/DX GAVARION LASER (DARK VER.)/PACKAGE.jpg",
+             "DX GAVARION/DX GAVARION LASER (DARK VER.)/01.jpg",
+             "DX GAVARION/DX GAVARION LASER (DARK VER.)/02.jpg",
+             "DX GAVARION/DX GAVARION LASER (DARK VER.)/03.jpg"],
+    contains:["gv-laser-dark","un-itoosha-dark"] },
+
+  /* =================== 2027-06 =================== */
+  { id:"blade-eternity", title:"GAVARION BLADE (ETERNITY VER.)", category:"ARMAS",
+    date:"2027-06-06", dateType:"preorder", price:null,
+    exclusiva:"Premium Bandai",
+    img:"ARMAS/GAVARION BLADE (ETERNITY VER.)/PACKAGE.jpg",
+    gallery:["ARMAS/GAVARION BLADE (ETERNITY VER.)/PACKAGE.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/01.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/02.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/03.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/04.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/05.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/06.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/07.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/08.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/09.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/10.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/11.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/12.jpg",
+             "ARMAS/GAVARION BLADE (ETERNITY VER.)/13.jpg"],
+    contains:["gv-blade-eternity","eg-yukaider"] },
 ];
 
 /* El mes del acordeon se deriva de la fecha. `date` es la unica fuente de
