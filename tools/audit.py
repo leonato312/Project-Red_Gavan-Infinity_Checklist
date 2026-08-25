@@ -176,6 +176,14 @@ sin_fam = sorted(set(p['type'] for p in piezas.values()) - familias)
 for t in sin_fam:
     flag('MEDIO', t, 'familia usada por alguna pieza pero sin etiqueta en FAMILIAS')
 
+# Y al reves. Una familia declarada sin piezas no dibuja nada, asi que se queda
+# en el mapa indefinidamente sin que nada la delate: no rompe, solo miente sobre
+# como esta organizada la coleccion. Paso al convertir las Special ver. en
+# `variants`, que dejo su familia vacia.
+sin_piezas = sorted(familias - set(p['type'] for p in piezas.values()))
+for t in sin_piezas:
+    flag('BAJO', t, 'familia declarada en FAMILIAS que ninguna pieza usa: sobra')
+
 for col in sorted(set(p['collection'] for p in piezas.values())):
     porlinea = {}
     for pid, p in piezas.items():

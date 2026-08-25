@@ -68,6 +68,7 @@
      la cabecera, si todas gritan igual se pierde cual importa. */
   --emolgear:  #ff4d5e;
   --gavarion:  #7fa8c9;
+  --gavarion-blade: #c9977f;
 
   /* Estados de producto */
   --pending:    #667085;
@@ -162,6 +163,9 @@ body::before{
 .mini-stat--gavarion  { min-width:138px; }
 .mini-stat--gavarion  .mini-stat__label{ color:var(--gavarion); }
 .mini-stat--gavarion  .mini-stat__fill { background:var(--gavarion); }
+.mini-stat--gavarion-blade { min-width:138px; }
+.mini-stat--gavarion-blade .mini-stat__label{ color:var(--gavarion-blade); }
+.mini-stat--gavarion-blade .mini-stat__fill { background:var(--gavarion-blade); }
 
 .btn-panel{
   display:inline-flex; align-items:center; gap:8px;
@@ -430,6 +434,7 @@ body::before{
 .panel__tab-n{ font-size:10px; font-weight:600; color:var(--text-mute); font-variant-numeric:tabular-nums; }
 .panel__tab--emolgear[aria-selected="true"] .panel__tab-n{ color:var(--dx); }
 .panel__tab--gavarion[aria-selected="true"] .panel__tab-n{ color:var(--gavarion); }
+.panel__tab--gavarion-blade[aria-selected="true"] .panel__tab-n{ color:var(--gavarion-blade); }
 
 .panel__hint{
   margin:8px 0 0; font-size:11.5px; color:var(--text-mute); line-height:1.45;
@@ -519,10 +524,17 @@ body::before{
 /* ===========================================================================
    9. RESPONSIVE
    =========================================================================== */
-@media (max-width:1080px){
-  .header__inner{ gap:14px; padding:12px 18px; }
+/* Las mini-barras bajan a su propia fila antes que el resto de la cabecera.
+   Con seis cabian junto al titulo hasta los 1080; con siete el limite sube a
+   1280, y entre medias quedaba una banda que dejaba una barra huerfana en la
+   segunda fila. Va en su propia consulta para no adelantar tambien el resto
+   del responsive, que no lo necesita. */
+@media (max-width:1279px){
   .mini-stats{ order:3; width:100%; }
   .mini-stat{ flex:1; min-width:0; }
+}
+@media (max-width:1080px){
+  .header__inner{ gap:14px; padding:12px 18px; }
   .main{ padding:22px 16px 70px; }
   .month__inner{ padding:0 14px 18px; }
   .grid{ grid-template-columns:repeat(auto-fill, minmax(178px,1fr)); gap:13px; }
@@ -670,15 +682,22 @@ const MONTH_ABBR  = ["ene","feb","mar","abr","may","jun",
                      "jul","ago","sep","oct","nov","dic"];
 
 /* ---------------------------------------------------------------------------
-   LAS DOS COLECCIONES
+   LAS TRES COLECCIONES
 
    `emolgear` es el gimmick de la temporada: piezas con forma de pila que se
    meten en el DX Gavarion Trigger y estan repartidas entre sets, cajas
    sorpresa, armas y premios. Es la razon de ser de la pagina.
 
-   `gavarion` es secundaria: las armas y sus unidades. Cada una sale en su
+   `gavarion` es secundaria: los mecha y sus unidades. Cada uno sale en su
    caja DX y ademas como kit Pla Deluxe, asi que es una coleccion repartida
    igual que los Kakuzyu de Omegahorn, no una categoria de productos.
+
+   `gavarion-blade` va aparte y no es un capricho de orden: el Blade es el
+   unico Gavarion que NO trae unidad, no transforma, y por eso sus productos
+   viven en ARMAS y no en DX GAVARION. Con los cinco Blade mezclados entre los
+   quince mecha, un «me falta uno» no decia si faltaba un mecha o un arma, y
+   ademas quedaban repartidos por tres lineas distintas -DX, GP y MEMORIAL-,
+   asi que no se podian ver juntos ni abriendo una sola.
    --------------------------------------------------------------------------- */
 const COLECCIONES = {
   "emolgear": {
@@ -688,6 +707,10 @@ const COLECCIONES = {
   "gavarion": {
     label:"Gavarion", slug:"gavarion",
     hint:"Las armas y sus unidades, coleccionable <strong>secundario</strong>. El kit Pla Deluxe cuenta aparte del DX: es otro molde, no el mismo juguete."
+  },
+  "gavarion-blade": {
+    label:"Gavarion Blade", slug:"gavarion-blade",
+    hint:"Checklist propia: el Blade es el <strong>unico Gavarion que no trae unidad</strong>, no transforma y se vende como arma. Mezclarlo con los mecha hacia que «me falta uno» no dijera cual de las dos cosas."
   }
 };
 
@@ -871,10 +894,10 @@ const PIEZAS_CATALOG = [
   { id:"gv-drill-dark",                name:"Gavarion Drill (Dark ver.)",               collection:"gavarion", type:"gavarion-mecha",       line:"DX" },
   { id:"gv-crane-dark",                name:"Gavarion Crane (Dark ver.)",               collection:"gavarion", type:"gavarion-mecha",       line:"DX" },
   { id:"gv-laser-dark",                name:"Gavarion Laser (Dark ver.)",               collection:"gavarion", type:"gavarion-mecha",       line:"DX" },
-  { id:"gv-blade",                     name:"Gavarion Blade",                           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
-  { id:"gv-blade-dark",                name:"Gavarion Blade (Dark ver.)",               collection:"gavarion", type:"gavarion-blade",       line:"DX" },
-  { id:"gv-blade-eternity",            name:"Gavarion Blade (Eternity ver.)",           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
-  { id:"gv-blade-memorial",            name:"Gavarion Blade Memorial Edition",          collection:"gavarion", type:"gavarion-blade",       line:"MEMORIAL" },
+  { id:"gv-blade",                     name:"Gavarion Blade",                           collection:"gavarion-blade", type:"gavarion-blade",       line:"DX" },
+  { id:"gv-blade-dark",                name:"Gavarion Blade (Dark ver.)",               collection:"gavarion-blade", type:"gavarion-blade",       line:"DX" },
+  { id:"gv-blade-eternity",            name:"Gavarion Blade (Eternity ver.)",           collection:"gavarion-blade", type:"gavarion-blade",       line:"DX" },
+  { id:"gv-blade-memorial",            name:"Gavarion Blade Memorial Edition",          collection:"gavarion-blade", type:"gavarion-blade",       line:"MEMORIAL" },
 
   { id:"un-jimangader",                name:"Jimangader GC-R",                          collection:"emolgear", type:"unidad",               line:"DX" },
   { id:"un-silitainer",                name:"Silitainer WK-2",                          collection:"emolgear", type:"unidad",               line:"DX" },
@@ -939,7 +962,7 @@ const PIEZAS_CATALOG = [
   { id:"gv-gp-trigger",                name:"Gavarion Trigger",                         collection:"gavarion", type:"gavarion-mecha",       line:"GP" },
   { id:"gv-gp-saber",                  name:"Gavarion Saber",                           collection:"gavarion", type:"gavarion-mecha",       line:"GP" },
   { id:"gv-gp-drill",                  name:"Gavarion Drill",                           collection:"gavarion", type:"gavarion-mecha",       line:"GP" },
-  { id:"gv-gp-blade",                  name:"Gavarion Blade",                           collection:"gavarion", type:"gavarion-blade",       line:"GP" },
+  { id:"gv-gp-blade",                  name:"Gavarion Blade",                           collection:"gavarion-blade", type:"gavarion-blade",       line:"GP" },
 ];
 
 
@@ -2326,6 +2349,11 @@ function coleccionHTML(col, owned){
     const key    = col + "-" + line;
     const isOpen = state.ui.openLines.includes(key);
 
+    /* Si la coleccion entera tiene una sola familia, su encabezado repite el
+       nombre de la coleccion y no organiza nada: sobra. Le pasa a
+       `gavarion-blade`, cuyos cinco Blade son todos de la misma familia. */
+    const unaSolaFamilia = new Set(piezasDe(col).map(x => x.type)).size === 1;
+
     const groups = Object.entries(FAMILIAS).map(([type, typeLabel]) => {
       const all = piezasDe(col, line).filter(x => x.type === type);
       if(!all.length) return "";
@@ -2337,10 +2365,11 @@ function coleccionHTML(col, owned){
       const gotN = all.filter(x => piezaStatus(x, owned) !== "missing").length;
       return `
         <div class="group">
+          ${unaSolaFamilia ? "" : `
           <div class="group__head">
             <span>${esc(typeLabel)}</span>
             <span class="group__n">${gotN}/${all.length}</span>
-          </div>
+          </div>`}
           ${visible.map(x => piezaItemHTML(x, owned)).join("")}
         </div>`;
     }).join("");

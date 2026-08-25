@@ -307,14 +307,22 @@ cada una.
 
 | Barras | Qué pasa |
 |---|---|
-| 2–5 | de sobra |
-| **6** | **caben en una fila a 1280 px, y ni una más** — es lo que tiene esta serie |
-| 7+ | dos líneas casi siempre |
+| 2–6 | de sobra |
+| **7** | **justas en la fila del título a 1280 px, con cero holgura** — es lo que tiene esta serie |
+| 8+ | sin medir |
 
-Si llegas a siete, la salida documentada es dejar arriba solo las de la
-principal y ver el resto al abrir el panel, donde las solapas ya llevan
-contador. **Eso sí es tocar el motor, así que cuenta las líneas antes de
-escribir el catálogo.**
+**Esta tabla estaba mal y se corrigió midiendo.** Venía heredada de Myth, que
+decía que la séptima barra ocupa dos líneas casi siempre; al añadir la séptima
+aquí resultó que **sí cabe a 1280**. Lo que había debajo era peor: entre 1081 y
+1279 px quedaba una barra huérfana en una segunda fila, porque el responsive
+bajaba las barras a su propia fila solo por debajo de 1080.
+
+La salida no fue quitar barras sino **subir ese umbral a 1279**, en su propia
+consulta para no adelantar el resto del responsive. Por encima comparten fila
+con el título; por debajo, fila entera para ellas y caben de sobra.
+
+**La lección no es el número, es que el número había que medirlo.** Un límite
+heredado de otra serie describe los anchos de *sus* rótulos, no los tuyos.
 
 **Y no atenúes las secundarias con `opacity`:** se leen como deshabilitadas. La
 jerarquía la dan el color y el ancho.
@@ -338,6 +346,11 @@ deliberada al acordeón de meses, que sí abre la próxima wave.
 
 **La regla práctica:** si una colección pasa de unas 40 piezas, pliégala por
 línea desde el principio. Es más barato que rehacerlo con el catálogo lleno.
+
+**Y si la colección tiene una sola familia, no dibujes su encabezado.** Repite
+el nombre de la colección y no organiza nada. Le pasa a `gavarion-blade`, cuyos
+cinco Blade son todos de la misma familia: el encabezado habría aparecido tres
+veces, una por línea, para agrupar tres piezas, una y una.
 
 ---
 
@@ -526,7 +539,7 @@ muestra **N/D** y ese día no cuenta como tanda ni alimenta la cuenta atrás.
 | `STORAGE_KEY` | `gavan-infinity-catalog-v1` |
 | Categorías | 16 |
 | Meses | 14, de 2026-02 a 2027-06 |
-| Colecciones | `emolgear` (principal, 125) · `gavarion` (secundaria, 20) |
+| Colecciones | `emolgear` (principal, 125) · `gavarion` (15) · `gavarion-blade` (5) |
 | Líneas | DX · SG · GP · CG · PLADELUXE · MEMORIAL |
 | Familias | 7 |
 
@@ -554,10 +567,11 @@ a `emolgear` y la familia desapareció del mapa. Es el caso literal de la regla
 de §8: *una familia se define por un criterio, no por una lista*; cuando el
 criterio deja de describir a sus miembros, lo que sobra es la familia.
 
-**Ojo, porque esto la auditoría no lo ve:** `audit.py` avisa de un tipo sin
-etiqueta, pero no de una familia declarada que ya no tiene piezas. Una familia
-vacía no dibuja nada, así que se queda en el mapa indefinidamente sin que nada
-la delate.
+**Esto la auditoría no lo veía, y ahora sí.** Avisaba de un tipo sin etiqueta,
+pero no del caso contrario: una familia declarada que ya no tiene piezas. Como
+no dibuja nada, se habría quedado en el mapa indefinidamente sin que nada la
+delatara. Se le añadió la comprobación inversa, en BAJO —no rompe, solo miente
+sobre cómo está organizada la colección—.
 
 **Las 19 unidades son Emolgear, no Gavarion.** Jimangader GC-R, Silitainer WK-2,
 Onnikir 10Q, Deejobdan and C, Ito-Osha GI, Respectron KI, Big Ringer ACE-GO, sus
@@ -565,9 +579,20 @@ Dark ver. y sus Pla Deluxe. Manda la wiki, explícita en cada ficha —*«Includ
 **Emorgear** Onnikill 10Q»*—, aunque Bandai no les ponga el sufijo `Emorgy`.
 Mover esto con el catálogo escrito obligó a rehacer los `.webp`.
 
-**Mecha contra Blade.** `gavarion-mecha` (15) y `gavarion-blade` (5). **El Blade
-es el único Gavarion que no trae unidad**; los demás vienen con la suya y
-transforman. Por eso los Blade van a `ARMAS` y los mechas a `DX GAVARION`.
+**Mecha contra Blade: son dos colecciones, no dos familias.** **El Blade es el
+único Gavarion que no trae unidad**; los demás vienen con la suya y transforman.
+Por eso sus productos viven en `ARMAS` y no en `DX GAVARION`.
+
+Empezaron como dos familias dentro de `gavarion` y no bastaba. Con los cinco
+Blade mezclados entre los quince mecha, «me falta uno» no decía si faltaba un
+mecha o un arma; y como el panel agrupa **primero por línea**, los Blade
+quedaban repartidos entre DX, GP y MEMORIAL, así que no había forma de verlos
+juntos ni abriendo una línea entera. Separarlos en `gavarion-blade` les da
+solapa propia, contador propio y barra propia.
+
+**Regla que se lleva la siguiente serie:** si dos grupos de una colección se
+compran por separado y **no** comparten línea, son colecciones distintas. La
+familia solo sirve para ordenar dentro de una misma línea.
 
 **GP wave 2 lleva Lonelynu, no Darui.** El pie de foto de la wiki frente a su
 propio texto, que repetía la línea de la wave 1.
