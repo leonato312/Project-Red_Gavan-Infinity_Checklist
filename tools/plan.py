@@ -73,6 +73,8 @@ CARPETA = {
 
  'sv-death-gavan':         'SOFTVINYL/SOFT VINYL DEATH GAVAN',
 
+ 'promo-lets-play':        'EMOLGEAR PROMOCIONALES/LETS PLAY GAVAN INFINITY HISOO EMOLGEAR SPECIAL VER',
+
  'dx-dornado':             'DX GAVARION/DX GAVARION DORNADO',
 
  'dx-trigger-dornado-set': 'DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET',
@@ -90,6 +92,8 @@ CARPETA = {
  'taf-raiya':              'TAF/TAF GAVAN RAIYA',
 
  'gp-random-box-02':       'GP RANDOM BOX/GP RANDOM BOX 02',
+
+ 'gp-keychain-01':         'GP GASHAPON/GP KEYCHAIN SET 01',
 
  'sg-random-box-01':       'SG RANDOM BOX/SG RANDOM BOX 01',
 
@@ -125,6 +129,7 @@ CARPETA = {
  'dx-crane-dark':          'DX GAVARION/DX GAVARION CRANE (DARK VER.)',
 
  'promo-tv-magazine':      'EMOLGEAR PROMOCIONALES/TV MAGAZINE 2026-07 KIGU EMOLGEAR SPECIAL VER',
+ 'promo-zeztz':            'EMOLGEAR PROMOCIONALES/DX SUPERDIMENSIONAL EMOLGEAR GAVAN INFINITY ＆ KAMEN RIDER ZEZTZ SET',
 
  'sg-minipla-kit02':       'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 02',
 
