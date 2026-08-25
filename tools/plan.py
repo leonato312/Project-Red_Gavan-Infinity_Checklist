@@ -41,6 +41,12 @@ CARPETA = {
  'sv-bushido':                  'SOFTVINYL/SOFT VINYL GAVAN BUSHIDO',
  'sv-luminous':                 'SOFTVINYL/SOFT VINYL GAVAN LUMINOUS',
 
+ 'promo-get-campaign':          'EMOLGEAR PROMOCIONALES/EMOLGEAR SUPERDIMENSIONAL GAVAN INFINITY',
+ 'promo-blue-beet':             'EMOLGEAR PROMOCIONALES/EMOLGEAR SUPERDIMENSIONAL BLUE BEET',
+ 'promo-kabuto':                'EMOLGEAR PROMOCIONALES/EMOLGEAR SUPERDIMENSIONAL KABUTO',
+
+ 'cg-emolgear-01':              'CG/CG EMOLGEAR 01',
+
  'sg-minipla-first':            'SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT',
 
  'dx-crane':                    'DX GAVARION/DX GAVARION CRANE',
