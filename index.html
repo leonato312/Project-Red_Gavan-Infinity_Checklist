@@ -644,9 +644,11 @@ const MONTHS = {
   "2026-06": "Junio 2026",
   "2026-07": "Julio 2026",
   "2026-08": "Agosto 2026",
+  "2026-09": "Septiembre 2026",
   "2026-10": "Octubre 2026",
   "2026-11": "Noviembre 2026",
   "2026-12": "Diciembre 2026",
+  "2027-01": "Enero 2027",
   "2027-03": "Marzo 2027",
   "2027-06": "Junio 2027"
 };
@@ -852,6 +854,7 @@ const PIEZAS_CATALOG = [
   { id:"gv-crane-dark",                name:"Gavarion Crane (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-laser-dark",                name:"Gavarion Laser (Dark ver.)",               collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-blade",                     name:"Gavarion Blade",                           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
+  { id:"gv-blade-dark",                name:"Gavarion Blade (Dark ver.)",               collection:"gavarion", type:"gavarion-blade",       line:"DX" },
   { id:"gv-blade-eternity",            name:"Gavarion Blade (Eternity ver.)",           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
   { id:"gv-blade-memorial",            name:"Gavarion Blade Memorial Edition",          collection:"gavarion", type:"gavarion-blade",       line:"MEMORIAL" },
 
@@ -1689,6 +1692,17 @@ const PRODUCTS = [
              "SG MINIPLA/MINIPLA GAVAN INFINITY KIT PB ARC GAVARION/10.jpg"],
     contains:[] },
 
+  /* =================== 2026-09 =================== */
+  { id:"promo-limited-special-color", title:"EMOLGEAR LIMITED SPECIAL COLOR", category:"EMOLGEAR PROMOCIONALES",
+    date:"2026-09-01", dateType:"release", price:null,
+    priceLabel:"Premio · 2.000 unidades",
+    dateExact:false,
+    img:"EMOLGEAR PROMOCIONALES/EMOLGEAR LIMITED SPECIAL COLOR/01.png",
+    gallery:["EMOLGEAR PROMOCIONALES/EMOLGEAR LIMITED SPECIAL COLOR/01.png",
+             "EMOLGEAR PROMOCIONALES/EMOLGEAR LIMITED SPECIAL COLOR/02.png",
+             "EMOLGEAR PROMOCIONALES/EMOLGEAR LIMITED SPECIAL COLOR/03.png"],
+    contains:["eg-limited-special-color"] },
+
   /* =================== 2026-11 =================== */
   { id:"dx-laser-dark", title:"DX GAVARION LASER (DARK VER.)", category:"DX GAVARION",
     date:"2026-11-30", dateType:"preorder", price:3850,
@@ -1699,6 +1713,19 @@ const PRODUCTS = [
              "DX GAVARION/DX GAVARION LASER (DARK VER.)/02.jpg",
              "DX GAVARION/DX GAVARION LASER (DARK VER.)/03.jpg"],
     contains:["gv-laser-dark","un-itoosha-dark"] },
+
+  /* =================== 2027-01 =================== */
+  { id:"dx-blade-dark", title:"DX GAVARION BLADE (DARK VER.)", category:"ARMAS",
+    date:"2027-01-15", dateType:"preorder", price:null,
+    exclusiva:"Premium Bandai",
+    img:"ARMAS/DX GAVARION BLADE (DARK VER.)/PACKAGE.jpg",
+    gallery:["ARMAS/DX GAVARION BLADE (DARK VER.)/PACKAGE.jpg",
+             "ARMAS/DX GAVARION BLADE (DARK VER.)/01.jpg",
+             "ARMAS/DX GAVARION BLADE (DARK VER.)/02.jpg",
+             "ARMAS/DX GAVARION BLADE (DARK VER.)/03.jpg",
+             "ARMAS/DX GAVARION BLADE (DARK VER.)/04.jpg",
+             "ARMAS/DX GAVARION BLADE (DARK VER.)/05.jpg"],
+    contains:["gv-blade-dark","eg-yakkamin-nega","eg-zaiaku-nega","eg-kuiru-nega"] },
 
   /* =================== 2027-06 =================== */
   { id:"blade-eternity", title:"GAVARION BLADE (ETERNITY VER.)", category:"ARMAS",
