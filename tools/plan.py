@@ -154,7 +154,7 @@ CARPETA = {
  'dx-laser-dark':               'DX GAVARION/DX GAVARION LASER (DARK VER.)',
 
  'dx-blade-dark':               'ARMAS/DX GAVARION BLADE (DARK VER.)',
- 'blade-eternity':              'ARMAS/GAVARION BLADE (ETERNITY VER.)',
+ 'blade-eternity':              'ARMAS/DX GAVARION BLADE (ETERNITY VER.)',
 }
 
 # id -> archivo suelto. Ninguno de momento: todos los productos del catalogo

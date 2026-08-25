@@ -698,6 +698,11 @@ const FAMILIAS = {
 /* Lineas de coleccion, con contadores separados. Una pieza de una linea nunca
    es variante de otra: son moldes y canales distintos y ninguna completa a la
    otra. Una coleccion solo dibuja las lineas en las que tiene piezas. */
+/* Rotulo de la linea en las mini barras. La clave de LINES hace de clase CSS y
+   por eso no lleva espacios, pero "PLADELUXE" se lee mal en la cabecera. Lo que
+   no este aqui usa su clave tal cual. */
+const LINE_LABEL = { PLADELUXE:"Pla Deluxe", MEMORIAL:"Memorial" };
+
 const LINES = {
   DX:        "LINEA DX",
   SG:        "LINEA SG",
@@ -840,7 +845,7 @@ const PIEZAS_CATALOG = [
   { id:"eg-yukaider",                  name:"Yukaider Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-gekido-special",            name:"Gekido Emolgear (Special ver.)",           collection:"emolgear", type:"emolgear-special",     line:"DX" },
 
-  /* ============ GAVARION (secundaria) / armas y unidades =========== */
+  /* ================= GAVARION (secundaria) / armas ================= */
   { id:"gv-trigger",                   name:"Gavarion Trigger",                         collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-saber",                     name:"Gavarion Saber",                           collection:"gavarion", type:"gavarion",             line:"DX" },
   { id:"gv-drill",                     name:"Gavarion Drill",                           collection:"gavarion", type:"gavarion",             line:"DX" },
@@ -858,25 +863,25 @@ const PIEZAS_CATALOG = [
   { id:"gv-blade-eternity",            name:"Gavarion Blade (Eternity ver.)",           collection:"gavarion", type:"gavarion-blade",       line:"DX" },
   { id:"gv-blade-memorial",            name:"Gavarion Blade Memorial Edition",          collection:"gavarion", type:"gavarion-blade",       line:"MEMORIAL" },
 
-  { id:"un-jimangader",                name:"Jimangader GC-R",                          collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-silitainer",                name:"Silitainer WK-2",                          collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-onnikir",                   name:"Onnikir 10Q",                              collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-deejobdan",                 name:"Deejobdan and C",                          collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-itoosha",                   name:"Ito-Osha GI",                              collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-respectron",                name:"Respectron KI",                            collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-bigringer",                 name:"Big Ringer ACE-GO",                        collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-jimangader-dark",           name:"Jimangader GC-R (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-silitainer-dark",           name:"Silitainer WK-2 (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-onnikir-dark",              name:"Onnikir 10Q (Dark ver.)",                  collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-deejobdan-dark",            name:"Deejobdan and C (Dark ver.)",              collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-itoosha-dark",              name:"Ito-Osha GI (Dark ver.)",                  collection:"gavarion", type:"unidad",               line:"DX" },
-  { id:"un-jimangader-pd",             name:"Jimangader GC-R",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
-  { id:"un-onnikir-pd",                name:"Onnikir 10Q",                              collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
-  { id:"un-itoosha-pd",                name:"Ito-Osha GI",                              collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
-  { id:"un-silitainer-pd",             name:"Silitainer WK-2",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
-  { id:"un-deejobdan-pd",              name:"Deejobdan and C",                          collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
-  { id:"un-respectron-pd",             name:"Respectron KI",                            collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
-  { id:"un-bigringer-pd",              name:"Big Ringer ACE-GO",                        collection:"gavarion", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-jimangader",                name:"Jimangader GC-R",                          collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-silitainer",                name:"Silitainer WK-2",                          collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-onnikir",                   name:"Onnikir 10Q",                              collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-deejobdan",                 name:"Deejobdan and C",                          collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-itoosha",                   name:"Ito-Osha GI",                              collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-respectron",                name:"Respectron KI",                            collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-bigringer",                 name:"Big Ringer ACE-GO",                        collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-jimangader-dark",           name:"Jimangader GC-R (Dark ver.)",              collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-silitainer-dark",           name:"Silitainer WK-2 (Dark ver.)",              collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-onnikir-dark",              name:"Onnikir 10Q (Dark ver.)",                  collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-deejobdan-dark",            name:"Deejobdan and C (Dark ver.)",              collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-itoosha-dark",              name:"Ito-Osha GI (Dark ver.)",                  collection:"emolgear", type:"unidad",               line:"DX" },
+  { id:"un-jimangader-pd",             name:"Jimangader GC-R",                          collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-onnikir-pd",                name:"Onnikir 10Q",                              collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-itoosha-pd",                name:"Ito-Osha GI",                              collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-silitainer-pd",             name:"Silitainer WK-2",                          collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-deejobdan-pd",              name:"Deejobdan and C",                          collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-respectron-pd",             name:"Respectron KI",                            collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
+  { id:"un-bigringer-pd",              name:"Big Ringer ACE-GO",                        collection:"emolgear", type:"unidad",               line:"PLADELUXE" },
 
   /* ===================== EMOLGEAR / LINEA SG ===================== */
   { id:"eg-sg-kigu",                   name:"Kigu Emolgear",                            collection:"emolgear", type:"emolgear",             line:"SG" },
@@ -897,6 +902,7 @@ const PIEZAS_CATALOG = [
   { id:"eg-gp-cj-shaider",             name:"Emolgear Superdimensional Shaider",        collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
   { id:"eg-gp-kanki",                  name:"Kanki Emolgear",                           collection:"emolgear", type:"emolgear",             line:"GP" },
   { id:"eg-gp-sukatto-another",        name:"Sukatto Emolgear (Another ver.)",          collection:"emolgear", type:"emolgear-another",     line:"GP" },
+  { id:"eg-gp-lonelynu-nega",          name:"Lonelynu Emolgear (Nega ver.)",            collection:"emolgear", type:"emolgear-nega",        line:"GP" },
   { id:"eg-gp-cj-winspector-fire",     name:"Emolgear Superdimensional Winspector Fire",  collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
   { id:"eg-gp-cj-solbrain-solbraver",  name:"Emolgear Superdimensional Solbrain SolBraver",  collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
   { id:"eg-gp-cj-exceedraft-draft-redder",  name:"Emolgear Superdimensional Exceedraft Draft Redder",  collection:"emolgear", type:"emolgear-chojigen",    line:"GP" },
@@ -1114,13 +1120,17 @@ const PRODUCTS = [
     gallery:["EMOLGEAR PROMOCIONALES/EMOLGEAR SUPERDIMENSIONAL KABUTO/01.webp",
              "EMOLGEAR PROMOCIONALES/EMOLGEAR SUPERDIMENSIONAL KABUTO/02.webp"],
     contains:["eg-cj-kabuto"] },
+
+  /* =================== 2026-07 =================== */
   { id:"cg-emolgear-01", title:"CG EMOLGEAR 01", category:"CG",
-    date:"2026-02-01", dateType:"release", price:null,
+    date:"2026-07-01", dateType:"release", price:null,
     priceLabel:"Premio de maquina de garra",
     dateExact:false,
     img:"CG/CG EMOLGEAR 01/01-thumb.webp",
     gallery:["CG/CG EMOLGEAR 01/01.webp"],
     contains:["eg-cg-kanki-another","eg-cg-kigu-another","eg-cg-moikka-nega","eg-cg-cj-gavan-the-movie"] },
+
+  /* =================== 2026-02 =================== */
   { id:"sg-minipla-first", title:"MINIPLA GAVAN INFINITY FIRST KIT", category:"SG MINIPLA",
     date:"2026-02-23", dateType:"release", price:396,
     img:"SG MINIPLA/MINIPLA GAVAN INFINITY FIRST KIT/PACKAGE-thumb.webp",
@@ -1403,7 +1413,7 @@ const PRODUCTS = [
              "GP RANDOM BOX/GP RANDOM BOX 02/05.webp",
              "GP RANDOM BOX/GP RANDOM BOX 02/06.webp",
              "GP RANDOM BOX/GP RANDOM BOX 02/07.webp"],
-    contains:["eg-gp-kanki","eg-gp-sukatto-another","eg-gp-darui-nega","eg-gp-cj-winspector-fire","eg-gp-cj-solbrain-solbraver","eg-gp-cj-exceedraft-draft-redder"] },
+    contains:["eg-gp-kanki","eg-gp-sukatto-another","eg-gp-lonelynu-nega","eg-gp-cj-winspector-fire","eg-gp-cj-solbrain-solbraver","eg-gp-cj-exceedraft-draft-redder"] },
   { id:"gp-keychain-01", title:"GP KEYCHAIN SET 01", category:"GP GASHAPON",
     date:"2026-04-01", dateType:"release", price:null,
     dateExact:false,
@@ -1758,24 +1768,24 @@ const PRODUCTS = [
     contains:["gv-blade-dark","eg-yakkamin-nega","eg-zaiaku-nega","eg-kuiru-nega"] },
 
   /* =================== 2027-06 =================== */
-  { id:"blade-eternity", title:"GAVARION BLADE (ETERNITY VER.)", category:"ARMAS",
+  { id:"blade-eternity", title:"DX GAVARION BLADE (ETERNITY VER.)", category:"ARMAS",
     date:"2027-06-06", dateType:"preorder", price:null,
     exclusiva:"Premium Bandai",
-    img:"ARMAS/GAVARION BLADE (ETERNITY VER.)/PACKAGE-thumb.webp",
-    gallery:["ARMAS/GAVARION BLADE (ETERNITY VER.)/PACKAGE.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/01.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/02.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/03.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/04.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/05.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/06.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/07.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/08.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/09.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/10.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/11.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/12.webp",
-             "ARMAS/GAVARION BLADE (ETERNITY VER.)/13.webp"],
+    img:"ARMAS/DX GAVARION BLADE (ETERNITY VER.)/PACKAGE-thumb.webp",
+    gallery:["ARMAS/DX GAVARION BLADE (ETERNITY VER.)/PACKAGE.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/01.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/02.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/03.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/04.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/05.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/06.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/07.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/08.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/09.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/10.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/11.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/12.webp",
+             "ARMAS/DX GAVARION BLADE (ETERNITY VER.)/13.webp"],
     contains:["gv-blade-eternity","eg-yukaider"] },
 ];
 
@@ -2242,7 +2252,7 @@ function renderChecklist(){
     if(c.principal){
       return lineasDe(col).map(line => {
         const pr = progress(col, line, owned);
-        return miniStatHTML(`${c.label} ${line}`, pr, line.toLowerCase());
+        return miniStatHTML(`${c.label} ${LINE_LABEL[line] || line}`, pr, line.toLowerCase());
       }).join("");
     }
     return miniStatHTML(c.label, progress(col, null, owned), c.slug);
