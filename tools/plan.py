@@ -61,7 +61,12 @@ CARPETA = {
  'dx-emolgear-set-06':     'DX EMOLGEAR SETS/DX EMOLGEAR SET 06',
  'dx-emolgear-daizer':     'DX EMOLGEAR SETS/DX EMOLGEAR DAIZER',
 
- 'gp-random-box-01':       'GP GASHAPON/GP RANDOM BOX 01',
+ 'gp-random-box-01':       'GP RANDOM BOX/GP RANDOM BOX 01',
+
+ 'gp-narikiri-trigger':    'GP GAVARION/GP NARIKIRI GAVAN INFINITY 01 GAVARION TRIGGER',
+ 'gp-narikiri-saber':      'GP GAVARION/GP NARIKIRI GAVAN INFINITY 01 GAVARION SABER',
+ 'gp-narikiri-drill':      'GP GAVARION/GP NARIKIRI GAVAN INFINITY 01 GAVARION DRILL',
+ 'gp-narikiri-blade':      'GP GAVARION/GP NARIKIRI GAVAN INFINITY 01 GAVARION BLADE',
 
  'sg-minipla-kit01':       'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01',
  'sg-minipla-kit01-set':   'SG MINIPLA/MINIPLA GAVAN INFINITY KIT 01 SET',
@@ -84,7 +89,7 @@ CARPETA = {
 
  'taf-raiya':              'TAF/TAF GAVAN RAIYA',
 
- 'gp-random-box-02':       'GP GASHAPON/GP RANDOM BOX 02',
+ 'gp-random-box-02':       'GP RANDOM BOX/GP RANDOM BOX 02',
 
  'sg-random-box-01':       'SG RANDOM BOX/SG RANDOM BOX 01',
 
