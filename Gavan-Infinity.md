@@ -528,7 +528,7 @@ muestra **N/D** y ese día no cuenta como tanda ni alimenta la cuenta atrás.
 | Meses | 14, de 2026-02 a 2027-06 |
 | Colecciones | `emolgear` (principal, 125) · `gavarion` (secundaria, 20) |
 | Líneas | DX · SG · GP · CG · PLADELUXE · MEMORIAL |
-| Familias | 8 |
+| Familias | 7 |
 
 **Colores** — los dos fuertes para la principal:
 
@@ -545,6 +545,19 @@ Escritas para que nadie las deshaga creyendo que son erratas.
 
 **Las cuatro clases de Emolgear salen del arte de caja:** sin sufijo,
 `アナザーver.`, `ネガver.` y `超次元`. Van como **familias**, no como `variants`.
+
+**`Special ver.` no es una de ellas.** Llegó a existir como familia y se
+retiró: al pasar las reediciones a `variants` (§8) se quedó con un solo
+miembro, `eg-limited-special-color`, que estaba ahí **por el nombre y no por el
+criterio** —no es la Special ver. de ninguna pieza del catálogo—. La pieza pasó
+a `emolgear` y la familia desapareció del mapa. Es el caso literal de la regla
+de §8: *una familia se define por un criterio, no por una lista*; cuando el
+criterio deja de describir a sus miembros, lo que sobra es la familia.
+
+**Ojo, porque esto la auditoría no lo ve:** `audit.py` avisa de un tipo sin
+etiqueta, pero no de una familia declarada que ya no tiene piezas. Una familia
+vacía no dibuja nada, así que se queda en el mapa indefinidamente sin que nada
+la delate.
 
 **Las 19 unidades son Emolgear, no Gavarion.** Jimangader GC-R, Silitainer WK-2,
 Onnikir 10Q, Deejobdan and C, Ito-Osha GI, Respectron KI, Big Ringer ACE-GO, sus
@@ -587,8 +600,7 @@ apuntan.
 | El `SG RANDOM BOX 01` en rigor son **ocho productos** | el número va impreso fuera de la caja, así que no es azar; se dejó como uno |
 | Cuatro promocionales llevan **febrero puesto a mano** | marcados `dateExact:false` |
 | El `CG EMOLGEAR 01` está en julio **por deducción** | ver §15 |
-| **La familia `emolgear-special` se quedó con un solo miembro**, `eg-limited-special-color`, al pasar las otras cuatro a `variants` | una familia se define por un criterio (§8) y ese criterio ya no existe: o la pieza se mueve a `emolgear`, o la familia se redefine como «exclusivos y premios» |
-| **`eg-limited-special-color` podría ser variante de otra pieza** | la wiki lo llama *Limited Special Color Emorgear (Gavan Infinity)*, lo que apunta a un recoloreado de `eg-cj-gavan-infinity`; sin confirmar |
+| **`eg-limited-special-color` podría ser variante de otra pieza** | la wiki lo llama *Limited Special Color Emorgear (Gavan Infinity)*, lo que apunta a un recoloreado de `eg-cj-gavan-infinity`; sin confirmar. Hoy está en la familia `emolgear`; si se confirma, deja de ser pieza y pasa a `variants` de esa |
 | **La Special ver. de Gekido viene con una figura TAF** | §8 excluye de la checklist los accesorios a escala de una figura; aquí se contó como pieza de verdad, conviene confirmarlo |
 
 ---
