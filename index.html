@@ -446,12 +446,23 @@ body::before{
 .panel__body::-webkit-scrollbar-thumb{ background:var(--surface-3); border-radius:9px; }
 
 /* Bloque por linea (DX / SG) */
-.line{ margin-top:20px; }
-.line__head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.line{ margin-top:14px; border-top:1px solid var(--border); padding-top:14px; }
+.line:first-child{ margin-top:2px; border-top:0; padding-top:0; }
+.line__head{
+  display:flex; align-items:center; gap:9px; width:100%; margin-bottom:9px;
+  background:none; border:0; padding:0; cursor:pointer;
+  text-align:left; color:inherit; font:inherit;
+}
+.line__chevron{ width:14px; height:14px; color:var(--text-mute); transition:transform .22s ease; flex:none; }
+.line[data-open="true"] .line__chevron{ transform:rotate(90deg); }
 .line__name{ font-size:13px; font-weight:800; letter-spacing:.12em; }
 .line__count{ margin-left:auto; font-size:12px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
-.line__bar{ height:5px; border-radius:99px; background:var(--surface-3); overflow:hidden; margin-bottom:14px; }
+.line__bar{ height:5px; border-radius:99px; background:var(--surface-3); overflow:hidden; }
 .line__fill{ height:100%; width:0; border-radius:99px; transition:width .35s ease; }
+/* Mismo truco que el acordeon de meses: max-height, sin librerias ni saltos. */
+.line__body{ max-height:0; overflow:hidden; transition:max-height .32s ease; }
+.line[data-open="true"] .line__body{ max-height:20000px; }
+.line__inner{ padding-top:14px; }
 .line--dx .line__name{ color:var(--dx); }  .line--dx .line__fill{ background:var(--dx); }
 .line--sg .line__name{ color:var(--sg); }  .line--sg .line__fill{ background:var(--sg); }
 .line--gp .line__name{ color:var(--gp); }  .line--gp .line__fill{ background:var(--gp); }
@@ -1806,7 +1817,7 @@ const STORAGE_KEY = "gavan-infinity-catalog-v1";   /* propia de la serie: si dos
 
 let state = {
   products: {},                                          // id -> pending|reserved|owned
-  ui: { openMonths: [], hideOwned:false, tab:"emolgear" }
+  ui: { openMonths: [], openLines: [], hideOwned:false, tab:"emolgear" }
 };
 
 function loadState(){
@@ -2293,10 +2304,22 @@ function miniStatHTML(label, pr, slug){
     </div>`;
 }
 
-/* Una coleccion: se agrupa por linea y dentro por familia. */
+/* Una coleccion: una seccion plegable por linea, y dentro grupos por familia.
+
+   Por que plegable: la coleccion principal tiene 129 piezas repartidas en cinco
+   lineas, que dibujadas de una vez son 152 elementos en un mismo scroll. Myth
+   ya descarto apilarlo todo con 41 piezas, y su razon vale igual aqui: quien
+   sigue una sola linea no deberia recorrer las demas para llegar a la suya.
+
+   Cerrado no esconde el resumen: el encabezado sigue llevando nombre, contador
+   y barra de progreso, que es justo lo que se viene a mirar. Por eso en la
+   primera visita se dejan todas cerradas -a diferencia del acordeon de meses,
+   que abre la proxima wave-: cinco barras juntas SON la respuesta. */
 function coleccionHTML(col, owned){
   return lineasDe(col).map(line => {
-    const pr = progress(col, line, owned);
+    const pr     = progress(col, line, owned);
+    const key    = col + "-" + line;
+    const isOpen = state.ui.openLines.includes(key);
 
     const groups = Object.entries(FAMILIAS).map(([type, typeLabel]) => {
       const all = piezasDe(col, line).filter(x => x.type === type);
@@ -2318,13 +2341,22 @@ function coleccionHTML(col, owned){
     }).join("");
 
     return `
-      <section class="line line--${line.toLowerCase()}">
-        <div class="line__head">
+      <section class="line line--${line.toLowerCase()}"
+               data-line="${esc(key)}" data-open="${isOpen}">
+        <button class="line__head" aria-expanded="${isOpen}" aria-controls="line-${esc(key)}">
+          <svg class="line__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
           <span class="line__name">${esc(LINES[line])}</span>
           <span class="line__count">${pr.got}/${pr.total}</span>
-        </div>
+        </button>
         <div class="line__bar"><div class="line__fill" style="width:${pr.pct}%"></div></div>
-        ${groups || '<p class="panel__empty">Todo conseguido en esta linea.</p>'}
+        <div class="line__body" id="line-${esc(key)}">
+          <div class="line__inner">
+            ${groups || '<p class="panel__empty">Todo conseguido en esta linea.</p>'}
+          </div>
+        </div>
       </section>`;
   }).join("");
 }
@@ -2528,6 +2560,22 @@ function bindChecklistEvents(){
       saveState();
       renderChecklist();
       panelBody.scrollTop = 0;              // cada checklist empieza por arriba
+    });
+  });
+
+  /* Abrir y cerrar linea. Se toca el DOM en vez de re-renderizar, igual que el
+     acordeon de meses: repintar el panel perderia la posicion del scroll. */
+  panelBody.querySelectorAll(".line__head").forEach(head => {
+    head.addEventListener("click", () => {
+      const section = head.closest(".line");
+      const key     = section.dataset.line;
+      const open    = section.dataset.open !== "true";
+      section.dataset.open = open;
+      head.setAttribute("aria-expanded", open);
+      state.ui.openLines = open
+        ? [...new Set([...state.ui.openLines, key])]
+        : state.ui.openLines.filter(k => k !== key);
+      saveState();
     });
   });
 

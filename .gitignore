@@ -39,3 +39,6 @@ __pycache__/
 
 # Cache y scripts de recopilacion (HTML de las fichas oficiales)
 .scrape/
+
+# Configuracion local del editor/herramientas, no se publica
+.claude/
