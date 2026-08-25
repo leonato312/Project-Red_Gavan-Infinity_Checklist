@@ -83,7 +83,12 @@ for m in re.finditer(r'\{ id:"([a-z0-9-]+)", title:"([^"]*)", category:"([^"]*)"
 
 bloque_piezas = s_html[s_html.index('const PIEZAS_CATALOG'):s_html.index('BLOQUE 3')]
 piezas = {}
-for m in re.finditer(r'\{\s*id:"([a-z0-9\'-]+)"(.*?)\}', bloque_piezas, re.S):
+# El (.*?)\} perezoso corta en la primera llave de cierre. En una pieza con
+# `variants` esa llave es la de {id:"std", ...}, asi que la sub-variante casaria
+# como si fuera una pieza y reventaria al buscarle `name`. El lookahead exige
+# que `name` siga a `id` -lo que distingue una pieza de una sub-variante- sin
+# consumirlo, para que el cuerpo lo siga conteniendo.
+for m in re.finditer(r'\{\s*id:"([a-z0-9\'-]+)",\s*(?=name:")(.*?)\}', bloque_piezas, re.S):
     pid, cuerpo = m.groups()
     piezas[pid] = {
         'name': re.search(r'name:"([^"]*)"', cuerpo).group(1),

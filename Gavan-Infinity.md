@@ -1,8 +1,11 @@
 # Gavan-Infinity
 
 **El único documento de este repositorio.** Sustituye a `PROJECT-RED.md`,
-`ADAPTACION.md`, `BITACORA.md`, `REGISTRO.md` y `ACTUALIZAR.md`, que se borraron
-al escribirlo.
+`ADAPTACION.md`, `BITACORA.md`, `REGISTRO.md`, `ACTUALIZAR.md` y
+`SPECIAL-VER.md`, que se borraron al escribirlo.
+
+Si aparece otro `.md` suelto en la raíz, no es un sexto documento: es algo
+pendiente de bajar aquí y borrar.
 
 Sirve para dos cosas:
 
@@ -17,7 +20,7 @@ Sirve para dos cosas:
 | | |
 |---|---|
 | Sitio | https://leonato312.github.io/Project-Red_Gavan-Infinity_Checklist/ |
-| Estado | 82 productos · 149 piezas · 14 meses · 492 rutas verificadas |
+| Estado | 82 productos · 145 piezas · 14 meses · 492 rutas verificadas |
 | Predecesores | Kakusei Hunter Omegahorn → Kamen Rider Myth |
 
 ---
@@ -78,6 +81,20 @@ Cuatro scripts, Pillow como única dependencia.
 
 **Los de solo lectura se corren siempre antes.** `audit.py` sale con código 1 si
 hay algo en ALTO, así que se puede encadenar.
+
+**Su lector de piezas tiene una trampa.** Lee cada entrada con un `(.*?)\}`
+perezoso, que corta en la primera llave de cierre; en una pieza con `variants`
+esa llave es la de `{id:"std", …}` y la sub-variante casa como si fuera una
+pieza. El parser exige `name` justo detrás de `id` **con un lookahead**, que es
+lo que distingue una pieza de una sub-variante sin consumir el campo:
+
+```python
+re.finditer(r'\{\s*id:"([a-z0-9\'-]+)",\s*(?=name:")(.*?)\}', bloque_piezas, re.S)
+```
+
+Si alguna vez lo tocas, **comprueba que siguen saliendo los mismos ids _y los
+mismos campos_**, no solo los ids: una variante de este arreglo sin el
+lookahead pasa la prueba de los ids y rompe la auditoría igualmente.
 
 ### check_urls.py, y por qué hizo falta
 
@@ -218,6 +235,19 @@ Esa tercera es de Omegahorn: en una caja sorpresa cada pieza es un SKU. Si
 fueran variantes, sacar la normal marcaría la línea completa mientras te sigue
 faltando algo que solo se consigue con otra compra. **El contador mentiría.**
 
+**Si la pieza declara `variants`, su referencia lleva `@` siempre, también
+`@std`.** El motor normaliza la referencia desnuda, así que funciona sin ello;
+pero `"eg-gekido"` en un `contains` *parece* declarar la pieza cuando declara
+una versión concreta. Myth arrastra justo esa inconsistencia —`"ride-eggs-1"`
+en un producto y `"ride-eggs-4@std"` en otro, mismo significado y dos grafías—
+y no compensa heredarla.
+
+**Basta con tener una versión para que la pieza cuente.** Es deliberado: el
+furoku de una revista de hace dos años no se «consigue», y dejar la línea
+clavada al 96 % para siempre convierte el contador en ruido. La pieza queda en
+`partial` —punto naranja— y el panel te sigue diciendo que esa versión existe y
+de dónde sale.
+
 **Una línea nunca es variante de otra.** Aquí lo confirmó la propia caja,
 impreso: *«DXエモルギア ギャバン・ライヤセット付属のキーグエモルギーとは仕様が
 異なり絵柄は2種類のみになります»* — el Kigu de SG tiene otra especificación que
@@ -288,6 +318,26 @@ escribir el catálogo.**
 
 **Y no atenúes las secundarias con `opacity`:** se leen como deshabilitadas. La
 jerarquía la dan el color y el ancho.
+
+### Y cuántas piezas caben en el panel
+
+La misma pregunta un nivel más abajo. Una colección se dibuja como una sección
+por línea, y con volumen eso se va de las manos: las 125 piezas de Emolgear en
+cinco líneas eran **152 elementos en un mismo scroll** contando encabezados.
+
+Myth ya descartó apilar así con **41 piezas**, y su razón vale igual aquí: quien
+sigue una sola línea no debería recorrer las demás para llegar a la suya. La
+salida es la misma máquina que el acordeón de meses —`max-height` y
+`data-open`—, aplicada a la sección de línea, con lo abierto guardado en
+`ui.openLines`.
+
+**Cerrado no puede esconder el resumen.** El encabezado mantiene nombre,
+contador y barra, y por eso en la primera visita van todas cerradas: cinco
+barras juntas ya son la respuesta que se viene a buscar. Es la excepción
+deliberada al acordeón de meses, que sí abre la próxima wave.
+
+**La regla práctica:** si una colección pasa de unas 40 piezas, pliégala por
+línea desde el principio. Es más barato que rehacerlo con el catálogo lleno.
 
 ---
 
@@ -476,7 +526,7 @@ muestra **N/D** y ese día no cuenta como tanda ni alimenta la cuenta atrás.
 | `STORAGE_KEY` | `gavan-infinity-catalog-v1` |
 | Categorías | 16 |
 | Meses | 14, de 2026-02 a 2027-06 |
-| Colecciones | `emolgear` (principal, 129) · `gavarion` (secundaria, 20) |
+| Colecciones | `emolgear` (principal, 125) · `gavarion` (secundaria, 20) |
 | Líneas | DX · SG · GP · CG · PLADELUXE · MEMORIAL |
 | Familias | 8 |
 
@@ -518,6 +568,18 @@ propio texto, que repetía la línea de la wave 1.
 personajes a dos cajas cada uno; el GP Narikiri, cuatro cápsulas. **Si la ficha
 dice cuántas cajas componen algo, ese número es el número de productos.**
 
+**Las Special ver. son versiones, no piezas.** Gekido, Hisoo, Yakkamin y Kigu
+salieron reeditadas por otro canal —la figura TAF, el libro *Let's Play*, un
+furoku de Terebikun y otro de TV Magazine—. Estaban como cuatro entradas
+propias, así que competían en el contador con su original: inflaban el
+denominador y dejaban la línea DX clavada para siempre por cuatro
+promocionales que no se compran. Pasan a `variants` de su pieza base, con la
+regla del `@` de §8.
+
+**Emolgear DX: 98 → 94 piezas.** Los cuatro productos no cambian: siguen siendo
+productos propios con su ficha, su foto y su casilla. Solo cambia a qué
+apuntan.
+
 ## 16. Lo que sigue abierto
 
 | Qué | Estado |
@@ -525,6 +587,9 @@ dice cuántas cajas componen algo, ese número es el número de productos.**
 | El `SG RANDOM BOX 01` en rigor son **ocho productos** | el número va impreso fuera de la caja, así que no es azar; se dejó como uno |
 | Cuatro promocionales llevan **febrero puesto a mano** | marcados `dateExact:false` |
 | El `CG EMOLGEAR 01` está en julio **por deducción** | ver §15 |
+| **La familia `emolgear-special` se quedó con un solo miembro**, `eg-limited-special-color`, al pasar las otras cuatro a `variants` | una familia se define por un criterio (§8) y ese criterio ya no existe: o la pieza se mueve a `emolgear`, o la familia se redefine como «exclusivos y premios» |
+| **`eg-limited-special-color` podría ser variante de otra pieza** | la wiki lo llama *Limited Special Color Emorgear (Gavan Infinity)*, lo que apunta a un recoloreado de `eg-cj-gavan-infinity`; sin confirmar |
+| **La Special ver. de Gekido viene con una figura TAF** | §8 excluye de la checklist los accesorios a escala de una figura; aquí se contó como pieza de verdad, conviene confirmarlo |
 
 ---
 
@@ -559,12 +624,20 @@ que el derivado esté cerrado, e identifica por contenido, no por posición.**
 bueno. Era un 503 transitorio, pero si llega a ser un 404 real…
 
 **Los heredoc largos se rompen.** Para documentos de más de ~100 líneas,
-escritura directa.
+escritura directa. Y ojo con el escapado: una expresión regular dentro de un
+heredoc pasa por dos capas de escapes y es más fácil sustituir la línea entera
+que parchear un trozo.
+
+**Las transiciones CSS no avanzan en una pestaña en segundo plano.** Un
+acordeón parecía no abrirse: `data-open` era `true`, la regla existía y el
+selector encajaba, pero `getComputedStyle` devolvía el valor de partida. No era
+un fallo de la página, era el navegador sin componer fotogramas. Se confirma
+anulando la transición y volviendo a medir.
 
 ## 18. Lo que sí funcionó
 
 **Generar, no teclear.** Los arrays salieron de scripts que leen el disco. Las
-492 rutas, de listar carpetas. **Cero erratas en 149 piezas y 82 productos.**
+492 rutas, de listar carpetas. **Cero erratas en las 145 piezas y los 82 productos.**
 
 **Traducir antes de comparar.** Para auditar contra la wiki se escribió un
 comparador que convierte su grafía a los ids del catálogo. Sin eso, las 68
@@ -581,6 +654,16 @@ prueba que detecta una mayúscula mal puesta.
 **La auditoría 4b se ganó su sitio.** Dedujo comparando contenidos que el
 Narikiri Set absorbe también el `SET 01` y el `SET 04`, cosa que yo había
 declarado mal. Es el fallo que en Myth se coló dos veces.
+
+**Comprobar lo que viene hecho, aunque venga bien argumentado.** Llegó un
+documento con un plan de trabajo y un arreglo de `audit.py` ya escrito, y decía
+estar verificado. Sus datos eran correctos uno por uno —las piezas, los
+productos, lo que soporta el motor—, pero **el arreglo estaba mal**: metía
+`name:` dentro del propio patrón, así que el cuerpo capturado ya no lo contenía
+y la auditoría reventaba con el archivo tal cual estaba, antes de tocar nada. Su
+verificación había comparado los ids, que salían bien, y no el parseo. Es la
+misma lección que las fotos de la serie equivocada: **200 no es «correcto», y
+«verificado» no dice qué se verificó.**
 
 **Cuando algo no cuadre, decirlo antes de construir encima.**
 

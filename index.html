@@ -771,8 +771,10 @@ const CURRENCY = { symbol:"\u00a5", locale:"ja-JP" };
 const PIEZAS_CATALOG = [
 
   /* ============== EMOLGEAR / LINEA DX / sin sufijo ================= */
-  { id:"eg-gekido",                    name:"Gekido Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX" },
-  { id:"eg-hisoo",                     name:"Hisoo Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-gekido",                    name:"Gekido Emolgear",                          collection:"emolgear", type:"emolgear",             line:"DX",
+    variants:[ {id:"std", label:"Estandar"}, {id:"special", label:"Special ver."} ] },
+  { id:"eg-hisoo",                     name:"Hisoo Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX",
+    variants:[ {id:"std", label:"Estandar"}, {id:"special", label:"Special ver."} ] },
   { id:"eg-tokimekki",                 name:"Tokimekki Emolgear",                       collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-mitchitari",                name:"Mitchitari Emolgear",                      collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-lonelynu",                  name:"Lonelynu Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
@@ -788,8 +790,10 @@ const PIEZAS_CATALOG = [
   { id:"eg-agaru",                     name:"Agaru Emolgear",                           collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-doshiyon",                  name:"Doshiyon Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-flat",                      name:"Flat Emolgear",                            collection:"emolgear", type:"emolgear",             line:"DX" },
-  { id:"eg-kigu",                      name:"Kigu Emolgear",                            collection:"emolgear", type:"emolgear",             line:"DX" },
-  { id:"eg-yakkamin",                  name:"Yakkamin Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
+  { id:"eg-kigu",                      name:"Kigu Emolgear",                            collection:"emolgear", type:"emolgear",             line:"DX",
+    variants:[ {id:"std", label:"Estandar"}, {id:"special", label:"Special ver."} ] },
+  { id:"eg-yakkamin",                  name:"Yakkamin Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX",
+    variants:[ {id:"std", label:"Estandar"}, {id:"special", label:"Special ver."} ] },
   { id:"eg-kofunga",                   name:"Kofunga Emolgear",                         collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-tsumanna",                  name:"Tsumanna Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
   { id:"eg-yutoricchi",                name:"Yutoricchi Emolgear",                      collection:"emolgear", type:"emolgear",             line:"DX" },
@@ -852,9 +856,8 @@ const PIEZAS_CATALOG = [
   { id:"eg-cj-gavan-raiya",            name:"Emolgear Superdimensional Gavan Raiya",    collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
   { id:"eg-cj-exceedraft-draft-redder",  name:"Emolgear Superdimensional Exceedraft Draft Redder",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
 
-  /* ============= EMOLGEAR / LINEA DX / Special ver. ================ */
+  /* ============ EMOLGEAR / LINEA DX / Eternity Blade =============== */
   { id:"eg-yukaider",                  name:"Yukaider Emolgear",                        collection:"emolgear", type:"emolgear",             line:"DX" },
-  { id:"eg-gekido-special",            name:"Gekido Emolgear (Special ver.)",           collection:"emolgear", type:"emolgear-special",     line:"DX" },
 
   /* ================= GAVARION (secundaria) / armas ================= */
   { id:"gv-trigger",                   name:"Gavarion Trigger",                         collection:"gavarion", type:"gavarion-mecha",       line:"DX" },
@@ -926,9 +929,6 @@ const PIEZAS_CATALOG = [
 
   /* ========== EMOLGEAR / LINEA DX / exclusivos y premios ========= */
   { id:"eg-limited-special-color",     name:"Emolgear Limited Special Color",           collection:"emolgear", type:"emolgear-special",     line:"DX" },
-  { id:"eg-hisoo-special",             name:"Hisoo Emolgear (Special ver.)",            collection:"emolgear", type:"emolgear-special",     line:"DX" },
-  { id:"eg-yakkamin-special",          name:"Yakkamin Emolgear (Special ver.)",         collection:"emolgear", type:"emolgear-special",     line:"DX" },
-  { id:"eg-kigu-special",              name:"Kigu Emolgear (Special ver.)",             collection:"emolgear", type:"emolgear-special",     line:"DX" },
   { id:"eg-cj-gavan-infinity",         name:"Emolgear Superdimensional Gavan Infinity",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
   { id:"eg-cj-blue-beet",              name:"Emolgear Superdimensional Beetle Fighter Blue Beet",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
   { id:"eg-cj-kabuto",                 name:"Emolgear Superdimensional Beetle Fighter Kabuto",  collection:"emolgear", type:"emolgear-chojigen",    line:"DX" },
@@ -999,7 +999,7 @@ const PRODUCTS = [
              "DX GAVARION/DX GAVARION TRIGGER/05.webp",
              "DX GAVARION/DX GAVARION TRIGGER/06.webp",
              "DX GAVARION/DX GAVARION TRIGGER/07.webp"],
-    contains:["gv-trigger","un-jimangader","eg-gekido"] },
+    contains:["gv-trigger","un-jimangader","eg-gekido@std"] },
   { id:"dx-saber", title:"DX GAVARION SABER", category:"DX GAVARION",
     date:"2026-02-14", dateType:"release", price:3850,
     img:"DX GAVARION/DX GAVARION SABER/PACKAGE-thumb.webp",
@@ -1038,7 +1038,7 @@ const PRODUCTS = [
              "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/07.webp",
              "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/08.webp",
              "DX SETS/DX GAVARION TRIGGER SUPER NARIKIRI SET/09.webp"],
-    contains:["gv-trigger","un-jimangader","eg-gekido","eg-hisoo","eg-kanki","eg-yada","eg-tokimekki","eg-kitine"] },
+    contains:["gv-trigger","un-jimangader","eg-gekido@std","eg-hisoo@std","eg-kanki","eg-yada","eg-tokimekki","eg-kitine"] },
   { id:"dx-emolgear-set-01", title:"DX EMOLGEAR SET 01", category:"DX EMOLGEAR SETS",
     date:"2026-02-14", dateType:"release", price:1320,
     img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 01/PACKAGE-thumb.webp",
@@ -1047,7 +1047,7 @@ const PRODUCTS = [
              "DX EMOLGEAR SETS/DX EMOLGEAR SET 01/02.webp",
              "DX EMOLGEAR SETS/DX EMOLGEAR SET 01/03.webp",
              "DX EMOLGEAR SETS/DX EMOLGEAR SET 01/04.webp"],
-    contains:["eg-hisoo","eg-tokimekki"] },
+    contains:["eg-hisoo@std","eg-tokimekki"] },
   { id:"dx-emolgear-set-02", title:"DX EMOLGEAR SET 02", category:"DX EMOLGEAR SETS",
     date:"2026-02-14", dateType:"release", price:1100,
     img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 02/PACKAGE-thumb.webp",
@@ -1199,7 +1199,7 @@ const PRODUCTS = [
     img:"TAF/TAF GAVAN INFINITY/01-thumb.webp",
     gallery:["TAF/TAF GAVAN INFINITY/01.webp",
              "TAF/TAF GAVAN INFINITY/02.webp"],
-    contains:["eg-gekido-special"] },
+    contains:["eg-gekido@special"] },
   { id:"taf-bushido", title:"TAF GAVAN BUSHIDO", category:"TAF",
     date:"2026-03-07", dateType:"release", price:4840,
     img:"TAF/TAF GAVAN BUSHIDO/01-thumb.webp",
@@ -1332,7 +1332,7 @@ const PRODUCTS = [
     img:"EMOLGEAR PROMOCIONALES/LETS PLAY GAVAN INFINITY HISOO EMOLGEAR SPECIAL VER/01-thumb.webp",
     gallery:["EMOLGEAR PROMOCIONALES/LETS PLAY GAVAN INFINITY HISOO EMOLGEAR SPECIAL VER/01.webp",
              "EMOLGEAR PROMOCIONALES/LETS PLAY GAVAN INFINITY HISOO EMOLGEAR SPECIAL VER/02.webp"],
-    contains:["eg-hisoo-special"] },
+    contains:["eg-hisoo@special"] },
 
   /* =================== 2026-04 =================== */
   { id:"dx-dornado", title:"DX GAVARION DORNADO", category:"DX GAVARION",
@@ -1360,7 +1360,7 @@ const PRODUCTS = [
              "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/07.webp",
              "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/08.webp",
              "DX SETS/DX GAVARION TRIGGER ＆ GAVARION DORNADO SET/09.webp"],
-    contains:["gv-trigger","un-jimangader","eg-gekido","eg-kitine","gv-dornado","un-respectron"] },
+    contains:["gv-trigger","un-jimangader","eg-gekido@std","eg-kitine","gv-dornado","un-respectron"] },
   { id:"dx-emolgear-set-07", title:"DX EMOLGEAR SET 07", category:"DX EMOLGEAR SETS",
     date:"2026-04-18", dateType:"release", price:1100,
     img:"DX EMOLGEAR SETS/DX EMOLGEAR SET 07/PACKAGE-thumb.webp",
@@ -1375,7 +1375,7 @@ const PRODUCTS = [
     gallery:["DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET/PACKAGE.webp",
              "DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET/01.webp",
              "DX EMOLGEAR SETS/DX EMOLGEAR GAVAN RAIYA SET/02.webp"],
-    contains:["eg-kigu"] },
+    contains:["eg-kigu@std"] },
   { id:"dx-random-box-01", title:"DX RANDOM BOX 01", category:"DX RANDOM BOX",
     date:"2026-04-18", dateType:"release", price:550,
     img:"DX RANDOM BOX/DX RANDOM BOX 01/PACKAGE-thumb.webp",
@@ -1573,7 +1573,7 @@ const PRODUCTS = [
              "DX RANDOM BOX/DX RANDOM BOX 05/01.webp",
              "DX RANDOM BOX/DX RANDOM BOX 05/02.webp",
              "DX RANDOM BOX/DX RANDOM BOX 05/03.webp"],
-    contains:["eg-yakkamin","eg-yutoricchi","eg-hatenazoda","eg-hatenazoda-another","eg-tsumanna-nega","eg-yutoricchi-nega","eg-cj-death-gavan","eg-cj-sharivan"] },
+    contains:["eg-yakkamin@std","eg-yutoricchi","eg-hatenazoda","eg-hatenazoda-another","eg-tsumanna-nega","eg-yutoricchi-nega","eg-cj-death-gavan","eg-cj-sharivan"] },
   { id:"dx-random-box-06", title:"DX RANDOM BOX 06", category:"DX RANDOM BOX",
     date:"2026-06-06", dateType:"release", price:550,
     img:"DX RANDOM BOX/DX RANDOM BOX 06/PACKAGE-thumb.webp",
@@ -1588,7 +1588,7 @@ const PRODUCTS = [
     img:"EMOLGEAR PROMOCIONALES/TEREBIKUN 2026-06 YAKKAMIN EMOLGEAR SPECIAL VER/01-thumb.webp",
     gallery:["EMOLGEAR PROMOCIONALES/TEREBIKUN 2026-06 YAKKAMIN EMOLGEAR SPECIAL VER/01.webp",
              "EMOLGEAR PROMOCIONALES/TEREBIKUN 2026-06 YAKKAMIN EMOLGEAR SPECIAL VER/02.webp"],
-    contains:["eg-yakkamin-special"] },
+    contains:["eg-yakkamin@special"] },
   { id:"memorial-blade", title:"GAVARION BLADE MEMORIAL EDITION", category:"MEMORIAL EDITION",
     date:"2026-06-21", dateType:"preorder", price:19800,
     alsoIn:["ARMAS"],
@@ -1636,7 +1636,7 @@ const PRODUCTS = [
     dateExact:false,
     img:"EMOLGEAR PROMOCIONALES/TV MAGAZINE 2026-07 KIGU EMOLGEAR SPECIAL VER/01-thumb.webp",
     gallery:["EMOLGEAR PROMOCIONALES/TV MAGAZINE 2026-07 KIGU EMOLGEAR SPECIAL VER/01.webp"],
-    contains:["eg-kigu-special"] },
+    contains:["eg-kigu@special"] },
   { id:"promo-zeztz", title:"DX SUPERDIMENSIONAL EMOLGEAR GAVAN INFINITY ＆ KAMEN RIDER ZEZTZ SET", category:"EMOLGEAR PROMOCIONALES",
     date:"2026-07-24", dateType:"release", price:null,
     img:"EMOLGEAR PROMOCIONALES/DX SUPERDIMENSIONAL EMOLGEAR GAVAN INFINITY ＆ KAMEN RIDER ZEZTZ SET/01-thumb.webp",
@@ -1850,8 +1850,14 @@ const getProductState = id => state.products[id] || "pending";
    BLOQUE 5 · INDICES Y DERIVADOS
    =========================================================================== */
 
-/* Una referencia puede venir como "eg-gekido" o "eg-gekido@special".
-   Se normaliza siempre a "id@variante" para poder comparar sin ambiguedad. */
+/* Una referencia puede venir desnuda ("eg-kanki") o con version
+   ("eg-gekido@special"). Se normaliza siempre a "id@variante" para comparar
+   sin ambiguedad.
+
+   Convenio de esta serie: si la pieza declara `variants`, su referencia lleva
+   "@" SIEMPRE, tambien "@std". Sin el, la referencia desnuda se lee mal -
+   parece que declara la pieza cuando declara una version concreta. Myth
+   arrastra justo esa inconsistencia y no compensa heredarla. */
 const normalizeRef = ref => ref.includes("@") ? ref : ref + "@std";
 function splitRef(ref){
   const [id, variant] = normalizeRef(ref).split("@");
