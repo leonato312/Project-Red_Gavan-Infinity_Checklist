@@ -88,7 +88,10 @@ CARPETA = {
 
  'sg-random-box-01':       'SG RANDOM BOX/SG RANDOM BOX 01',
 
- 'sg-yudo-01':             'SG YU-DO/YU-DO GAVAN INFINITY 01',
+ 'sg-yudo-01-infinity':    'SG YU-DO/YU-DO GAVAN INFINITY 01 GAVAN INFINITY',
+ 'sg-yudo-01-bushido':     'SG YU-DO/YU-DO GAVAN INFINITY 01 GAVAN BUSHIDO',
+ 'sg-yudo-01-luminous':    'SG YU-DO/YU-DO GAVAN INFINITY 01 GAVAN LUMINOUS',
+ 'sg-yudo-01-raiya':       'SG YU-DO/YU-DO GAVAN INFINITY 01 GAVAN RAIYA',
 
  'dx-rifle':               'DX GAVARION/DX GAVARION RIFLE',
  'dx-saber-dark':          'DX GAVARION/DX GAVARION SABER (DARK VER.)',
